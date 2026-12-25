@@ -1,0 +1,4 @@
+interface:
+  display_name: "分镜画面制作"
+  short_description: "结合真实录屏和图文动画按口播节奏剪辑、标注并重绘分镜"
+  default_prompt: "请用 $scene-rendering 根据分镜稿和当前配音时间，在本地制作指定镜头。"

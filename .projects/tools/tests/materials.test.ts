@@ -8,8 +8,8 @@ import { writeText } from '../files.ts'
 import { catalog } from '../huasheng.ts'
 import { Materials } from '../materials.ts'
 import { show } from '../projects.ts'
-import { send } from '../transfer.ts'
-import { fixture } from './fixture.ts'
+import { link, send } from '../transfer.ts'
+import { fixture, pid } from './fixture.ts'
 
 const name = '街口.mp4'
 const remote: CloudFile = {
@@ -55,6 +55,26 @@ it('复制与改名按内容去重，原件移除后能离线查看云端关联'
   const output = log.mock.calls.map(call => call.arguments.join(' ')).join('\n')
   assert.match(output, /本机无文件/)
   assert.match(output, /library {2}123/)
+})
+
+it('编辑上传可按 6 位和 9 位分镜 ID 登记，拒绝镜头序号和未关联的项目', (t) => {
+  const { assets } = sample(t)
+  const run: Run = (...args) => args.includes('--uploads')
+    ? {
+        materials: [
+          { id: 123, name },
+        ],
+        total: 1,
+      }
+    : { materials: [], total: 0 }
+  const attach = (clip: string, project = pid) =>
+    link(run, assets(), project, '123', { source: 'upload', clip })
+  attach('100013')
+  attach('123456789')
+  assert.throws(() => attach('13'), /clip_id/)
+  assert.throws(() => attach('100014', '-'), /PID/)
+  const uploaded = assets().assets.find(asset => asset.cloud.some(item => item.origin === 'upload' && item.id === '123'))
+  assert.deepEqual(uploaded?.clip_ids, ['100013', '123456789'])
 })
 
 it('同路径换内容不会继承云端 ID', (t) => {

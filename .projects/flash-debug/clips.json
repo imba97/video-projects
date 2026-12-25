@@ -1,0 +1,276 @@
+{
+  "pid": "306917994102969",
+  "clips": [
+    {
+      "idx": 1,
+      "clip_id": 100001,
+      "state": 1,
+      "duration_s": 2.462857142857143,
+      "footage_s": 3.3,
+      "apply_from": 0,
+      "content": "Hello 各位好，\n我是 imba久期"
+    },
+    {
+      "idx": 2,
+      "clip_id": 100002,
+      "state": 1,
+      "duration_s": 9.321428571428573,
+      "footage_s": 9.666666666666666,
+      "apply_from": 0,
+      "content": "在平时开发的时候，\n需要做埋点日志上报。\n比如用户点了哪个按钮，\n调了哪个接口。\n那接口返回了什么，\n要不要也一起报上去？"
+    },
+    {
+      "idx": 3,
+      "clip_id": 100003,
+      "state": 1,
+      "duration_s": 8.16,
+      "footage_s": 8.5,
+      "apply_from": 0,
+      "content": "报吧，\n一天这么多请求，\n得存多少数据啊？\n不报吧，\n真出了问题，\n翻开日志一看，\n就四个字——请求成功。"
+    },
+    {
+      "idx": 4,
+      "clip_id": 100004,
+      "state": 1,
+      "duration_s": 2.9521428571428574,
+      "footage_s": 3.3,
+      "apply_from": 0,
+      "content": "我知道它成功了。\n它到底给我回了个啥呀？"
+    },
+    {
+      "idx": 5,
+      "clip_id": 100005,
+      "state": 1,
+      "duration_s": 11.90857142857143,
+      "footage_s": 12.233333333333333,
+      "apply_from": 0,
+      "content": "所以我就想，\n下单、支付这些关键日志，\n咱们照常往 SLS、观测云上报。\n像接口返回了什么，\n能不能等我要查问题的时候，\n再临时收集一下？"
+    },
+    {
+      "idx": 6,
+      "clip_id": 100006,
+      "state": 1,
+      "duration_s": 3.4664285714285716,
+      "footage_s": 3.8,
+      "apply_from": 0,
+      "content": "于是我做了个日志收集工具，\n叫 Flash Debug。"
+    },
+    {
+      "idx": 7,
+      "clip_id": 100007,
+      "state": 1,
+      "duration_s": 5.15,
+      "footage_s": 5.5,
+      "apply_from": 0,
+      "content": "电脑上装了 Node.js 的话，\n跑一下这条命令，\n日志面板就起来了。"
+    },
+    {
+      "idx": 8,
+      "clip_id": 100008,
+      "state": 1,
+      "duration_s": 11.212142857142858,
+      "footage_s": 11.533333333333333,
+      "apply_from": 0,
+      "content": "默认还会给你一个临时的公网地址。\n比如有个问题，\n只有同事的手机能复现。\n让测试包把日志发到这个地址，\n他在那边操作，\n我这边就能实时看到。"
+    },
+    {
+      "idx": 9,
+      "clip_id": 100009,
+      "state": 1,
+      "duration_s": 4.204285714285715,
+      "footage_s": 4.533333333333333,
+      "apply_from": 0,
+      "content": "域名也能自己配。\n只在本机用的话，\n加这个参数就行了。"
+    },
+    {
+      "idx": 10,
+      "clip_id": 100010,
+      "state": 1,
+      "duration_s": 8.624285714285715,
+      "footage_s": 8.966666666666667,
+      "apply_from": 0,
+      "content": "比如，\n同事在手机上点开商品列表，\n页面一片空白。\n我一看前端上报的日志，\n还是那四个字——请求成功。"
+    },
+    {
+      "idx": 11,
+      "clip_id": 100011,
+      "state": 1,
+      "duration_s": 5.995714285714286,
+      "footage_s": 6.333333333333333,
+      "apply_from": 0,
+      "content": "那咱们把前后端的日志都接进来，\n让他再点一次。\n你看，\n两边的日志都在这儿了。"
+    },
+    {
+      "idx": 12,
+      "clip_id": 100012,
+      "state": 1,
+      "duration_s": 7.496428571428571,
+      "footage_s": 7.833333333333333,
+      "apply_from": 0,
+      "content": "快两千条日志了，\n往上翻也挺顺。\n这里用了虚拟滚动，\n只渲染屏幕里这一段，\n再加上前后几行。"
+    },
+    {
+      "idx": 13,
+      "clip_id": 100013,
+      "state": 1,
+      "duration_s": 4.353571428571429,
+      "footage_s": 4.7,
+      "apply_from": 0,
+      "content": "关掉自动跟随。\n右上角的数字还在涨，\n这几行就不动了。"
+    },
+    {
+      "idx": 14,
+      "clip_id": 100014,
+      "state": 1,
+      "duration_s": 3.6571428571428575,
+      "footage_s": 4,
+      "apply_from": 0,
+      "content": "先找前端的报错。\n左边选 Web，\n再选 Error。"
+    },
+    {
+      "idx": 15,
+      "clip_id": 100015,
+      "state": 1,
+      "duration_s": 4.502857142857144,
+      "footage_s": 4.833333333333333,
+      "apply_from": 0,
+      "content": "就这一条，\n调 map 的时候报错了。\n往回找找，\n数据是哪儿来的？"
+    },
+    {
+      "idx": 16,
+      "clip_id": 100016,
+      "state": 1,
+      "duration_s": 7.555000000000001,
+      "footage_s": 7.9,
+      "apply_from": 0,
+      "content": "清掉筛选，\n按一下斜杠，\n搜一下商品列表的接口。\n状态码是两百。\n那这次请求到底返回了什么？"
+    },
+    {
+      "idx": 17,
+      "clip_id": 100017,
+      "state": 1,
+      "duration_s": 5.390714285714286,
+      "footage_s": 5.733333333333333,
+      "apply_from": 0,
+      "content": "十点十六分二十一秒。\n清掉搜索，\n看同一秒的这条响应。\n双击打开。"
+    },
+    {
+      "idx": 18,
+      "clip_id": 100018,
+      "state": 1,
+      "duration_s": 12.124285714285715,
+      "footage_s": 12.466666666666667,
+      "apply_from": 0,
+      "content": "哎，\n找到了。\n你看，\n消息写的是“请求成功”，\n可下面这个 items 是 null。\n我以为就算没查到商品，\n拿到的也得是个空数组，\n就直接调了 map。\n那可不就报错了嘛。"
+    },
+    {
+      "idx": 19,
+      "clip_id": 100019,
+      "state": 1,
+      "duration_s": 12.767857142857144,
+      "footage_s": 13.1,
+      "apply_from": 0,
+      "content": "再看一条有商品的。\n就算接口回的是一长串 JSON，\n点开也能看到排好版的内容。\n带注释的 JSONC、\n一行一条的 JSONL，\n还有 YAML，\n也都能高亮显示。"
+    },
+    {
+      "idx": 20,
+      "clip_id": 100020,
+      "state": 1,
+      "duration_s": 5.116428571428572,
+      "footage_s": 5.466666666666667,
+      "apply_from": 0,
+      "content": "这几条得发给后端对一下。\n没商品的时候，\n咱们约好返回什么来着？"
+    },
+    {
+      "idx": 21,
+      "clip_id": 100021,
+      "state": 1,
+      "duration_s": 9.172142857142857,
+      "footage_s": 9.5,
+      "apply_from": 0,
+      "content": "只挑这三条，\n按住 Ctrl 挨个点。\n想把中间的也带上，\n就先点发请求的这一行，\n按住 Shift，\n再点报错那一行。"
+    },
+    {
+      "idx": 22,
+      "clip_id": 100022,
+      "state": 1,
+      "duration_s": 8.342857142857143,
+      "footage_s": 8.666666666666666,
+      "apply_from": 0,
+      "content": "这五条复制出来就是一段 JSON。\n发给同事，\n他往面板里一粘贴就能看。\n按一下 X，\n就切回他自己的实时日志了。"
+    },
+    {
+      "idx": 23,
+      "clip_id": 100023,
+      "state": 1,
+      "duration_s": 2.1314285714285717,
+      "footage_s": 3.3,
+      "apply_from": 0,
+      "content": "那这些日志是怎么报上来的呢？"
+    },
+    {
+      "idx": 24,
+      "clip_id": 100024,
+      "state": 1,
+      "duration_s": 5.142857142857143,
+      "footage_s": 5.466666666666667,
+      "apply_from": 0,
+      "content": "把刚才那条报错按这个格式打包，\n发个 HTTP 请求就行了。"
+    },
+    {
+      "idx": 25,
+      "clip_id": 100025,
+      "state": 1,
+      "duration_s": 8.989285714285716,
+      "footage_s": 9.333333333333334,
+      "apply_from": 0,
+      "content": "用 Flutter 的话，\n有现成的 SDK。\n用 Nitro，\n也有插件。\n要看手机上的系统日志，\n安卓用 ADB，\n鸿蒙用 HDC。"
+    },
+    {
+      "idx": 26,
+      "clip_id": 100026,
+      "state": 1,
+      "duration_s": 11.635000000000002,
+      "footage_s": 11.966666666666667,
+      "apply_from": 0,
+      "content": "我还写了个 Skill。\n装好以后，\n你可以直接跟 AI 说，“\n帮我给商品列表接上\nFlash Debug。请求、响应，\n还有报错，我都想看到。”"
+    },
+    {
+      "idx": 27,
+      "clip_id": 100027,
+      "state": 1,
+      "duration_s": 4.229285714285715,
+      "footage_s": 4.566666666666666,
+      "apply_from": 0,
+      "content": "对了，\n面板开在我电脑上，\n同事的手机怎么连过来的？"
+    },
+    {
+      "idx": 28,
+      "clip_id": 100028,
+      "state": 1,
+      "duration_s": 13.381428571428573,
+      "footage_s": 13.733333333333333,
+      "apply_from": 0,
+      "content": "这里用到了 Flash Nexus。\n它通过 Flash Tunnel\n把请求转到我这台电脑上。\n要用自己的域名，\n就靠 Flash DNS 做解析。\n默认用 Cloudflare，\n也可以写个适配器，\n换成别家的服务。"
+    },
+    {
+      "idx": 29,
+      "clip_id": 100029,
+      "state": 1,
+      "duration_s": 7.463571428571429,
+      "footage_s": 7.8,
+      "apply_from": 0,
+      "content": "下次日志里又只有一句“请求成功”，\n我就把面板一开，\n跟同事说，“\n来，你再点一下。”"
+    },
+    {
+      "idx": 30,
+      "clip_id": 100030,
+      "state": 1,
+      "duration_s": 5.788571428571428,
+      "footage_s": 6.133333333333334,
+      "apply_from": 0,
+      "content": "Flash Debug 已经开源了，\n仓库地址和安装命令都在简介里。\n有问题欢迎来提 Issue。"
+    }
+  ],
+  "_digest": "a20d645759fbb82e097f4e33bc53a969b76e81a5a48486c3d854fbf4a12f5d79"
+}

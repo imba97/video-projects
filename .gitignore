@@ -17,6 +17,8 @@ node_modules/
 !/.agents/skills/*/SKILL.md
 !/.agents/skills/*/agents/openai.yaml
 !/.projects/tools/**/*.ts
+!/.projects/*/scenes/*.ts
+!/.projects/*/*/scenes/*.ts
 
 !/.projects/*/project.json
 !/.projects/*/materials.json

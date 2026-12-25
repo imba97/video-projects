@@ -11,5 +11,11 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": [".projects/tools/**/*.ts", "eslint.config.ts"]
+  "include": [
+    ".projects/tools/**/*.ts",
+    ".projects/*/scenes/*.ts",
+    ".projects/*/*/scenes/*.ts",
+    "eslint.config.ts"
+  ],
+  "exclude": ["**/.cache/**", "**/tmp/**", "**/previews/**", "**/exports/**", "**/node_modules/**"]
 }

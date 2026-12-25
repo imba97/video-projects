@@ -12,8 +12,8 @@ interface LinkOptions {
 
 export function link(run: Run, assets: Materials, pid: string, id: string, options: LinkOptions) {
   const { file, source, clip } = options
-  if (clip && (pid === '-' || !/^\d{9}$/.test(clip)))
-    throw new Error('记录分镜请先关联 PID，并使用 9 位 clip_id')
+  if (clip && (pid === '-' || !/^(?:\d{6}|\d{9})$/.test(clip)))
+    throw new Error('记录分镜请先关联 PID，并使用 6 位或 9 位 clip_id')
   if (!/^\d+$/.test(id))
     throw new Error('请填写数字 ID')
   const asset = file

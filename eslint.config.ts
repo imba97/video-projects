@@ -1,5 +1,7 @@
 import antfu from '@antfu/eslint-config'
 
+const sources = ['.projects/tools/**/*.ts', '.projects/*/scenes/*.ts', '.projects/*/*/scenes/*.ts']
+
 export default antfu({
   typescript: true,
   test: {
@@ -12,11 +14,15 @@ export default antfu({
     '!eslint.config.ts',
     '!package.json',
     '!tsconfig.json',
-    '!.projects/tools/**/*.ts',
+    ...sources.map(pattern => `!${pattern}`),
+    '**/.cache/',
+    '**/tmp/',
+    '**/previews/',
+    '**/exports/',
     'node_modules/',
     '.git/',
   ],
 }, {
-  files: ['.projects/tools/**/*.ts'],
+  files: sources,
   rules: { 'no-console': 'off' },
 })

@@ -1,0 +1,4 @@
+interface:
+  display_name: "视频制作"
+  short_description: "把已确认的口播稿和分镜制作成花生视频，核对配音、素材与成片"
+  default_prompt: "请用 $video-production 按本期分镜和花生的实际配音时间制作审片版。"
