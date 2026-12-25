@@ -1,0 +1,72 @@
+import { resolve } from 'node:path'
+import process from 'node:process'
+import { Command, Option } from 'commander'
+import { hs } from './huasheng.ts'
+import { Materials } from './materials.ts'
+import { show, status, sync, syncOne } from './projects.ts'
+import { link, send } from './transfer.ts'
+import { Workspace } from './workspace.ts'
+
+const workspace = new Workspace(resolve(import.meta.dirname, '../..'))
+const cli = new Command().name('pnpm videos').description('花生视频项目和素材记录')
+
+cli.command('status')
+  .description('只读盘点花生项目和素材，显示未关联项目')
+  .action(() => status(workspace, hs))
+
+cli.command('show <path>')
+  .description('离线查看一个项目的本机文件、云端 ID 和分镜引用')
+  .action(path => show(workspace, workspace.get(path)))
+
+cli.command('init <path>')
+  .description('登记本地项目，按需建立系列和记忆')
+  .option('--name <name>', '显示名，默认使用目录名')
+  .option('--alias <alias>', '常用别名')
+  .action((path, options) => syncOne(workspace, workspace.init(path, options.name, options.alias)))
+
+cli.command('scan [path]')
+  .description('离线盘点本地素材，省略目录时处理全部项目')
+  .action(path => sync(workspace, path))
+
+cli.command('sync [path]')
+  .description('扫描素材并拉取已关联项目快照，省略目录时处理全部项目')
+  .option('--pid <pid>', '关联现有花生项目，需要指定目录')
+  .action((path, options) => sync(workspace, path, hs, options.pid))
+
+function materials(path: string) {
+  const entry = workspace.get(path)
+  workspace.memory(entry)
+  return new Materials(workspace, entry)
+}
+
+cli.command('link <path> <id>')
+  .description('登记已有素材 ID，不上传')
+  .addOption(new Option('--source <source>', '来源').choices(['library', 'upload', 'flow']).default('library'))
+  .option('--file <file>', '项目内素材相对路径')
+  .option('--clip <clip>', '实际使用该素材的稳定分镜 ID')
+  .action((path, id, options) => link(hs, materials(path), workspace.get(path).pid, id, options))
+
+cli.command('quote <path> <file>')
+  .description('只查询指定文件入库价格')
+  .option('--folder <folder>', '花生素材库文件夹 ID')
+  .action((path, file, options) => send(hs, materials(path), file, options.folder))
+
+cli.command('upload <path> <file>')
+  .description('核价并上传一个文件')
+  .option('--folder <folder>', '花生素材库文件夹 ID')
+  .requiredOption('--approve-credits <amount>', '同意的确切积分数')
+  .action((path, file, options) => {
+    if (!/^\d+$/.test(options.approveCredits))
+      throw new Error('请填写非负整数积分')
+    send(hs, materials(path), file, options.folder, Number(options.approveCredits))
+  })
+
+try {
+  cli.parse()
+}
+catch (error) {
+  console.error('操作中止：', error instanceof Error
+    ? error.message
+    : String(error))
+  process.exitCode = 1
+}

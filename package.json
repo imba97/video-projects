@@ -1,0 +1,36 @@
+{
+  "name": "video-projects",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "videos": "esno .projects/tools/videos.ts",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "esno .projects/tools/tests/index.ts",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "prepare": "simple-git-hooks"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^10.0.0",
+    "@types/node": "^26.6.12",
+    "commander": "^15.1.0",
+    "eslint": "^10.17.0",
+    "esno": "^4.8.0",
+    "jiti": "^2.7.0",
+    "nano-staged": "^1.0.2",
+    "simple-git-hooks": "^2.14.0",
+    "typescript": "6.0.3"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "pnpm exec nano-staged"
+  },
+  "nano-staged": {
+    "*.ts": "eslint --fix",
+    "{package,tsconfig}.json": "eslint --fix"
+  }
+}

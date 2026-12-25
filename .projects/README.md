@@ -14,26 +14,26 @@ Git 不会恢复媒体文件。花生的素材库、编辑时的上传和 Flow �
 
 ## 常用操作
 
-工具使用 Python 3.12 或更高版本的标准库。云端功能需要安装[花生 CLI](https://github.com/huasheng-labs/huasheng-cli) 并通过 `hs auth login` 登录。工具优先检查用户目录下的 `.hs/bin`，也能从 PATH 找到 `hs`。
+工具使用 Node.js 24 及以上版本和 pnpm。在根目录运行 `pnpm install` 安装依赖与提交钩子。运行 `pnpm videos --help` 查看命令，脚本由 esno 执行。云端功能需要安装[花生 CLI](https://github.com/huasheng-labs/huasheng-cli) 并通过 `hs auth login` 登录。工具优先检查用户目录下的 `.hs/bin`，也能从 PATH 找到 `hs`。
 
 在工作区根目录运行，以下路径、名称和 ID 仅作示例。
 
 ```powershell
 # 查云端项目、文件夹、素材库和编辑上传，核对待关联项目
-python .projects/tools/videos.py status
+pnpm videos status
 
 # 先建本地记录。独立项目只写一个目录名，系列会随第一集建立
-python .projects/tools/videos.py init "城市漫游/第一集" --name "清晨的西湖" --alias "西湖篇"
+pnpm videos init "城市漫游/第一集" --name "清晨的西湖" --alias "西湖篇"
 
 # 从 status 或花生网页核实 PID，再关联现有视频并拉取快照
-python .projects/tools/videos.py sync "城市漫游/第一集" --pid 123456789012345
+pnpm videos sync "城市漫游/第一集" --pid 123456789012345
 
 # 开工和收尾时更新记录。省略路径则核对所有已登记项目
-python .projects/tools/videos.py sync "城市漫游/第一集"
+pnpm videos sync "城市漫游/第一集"
 
 # 离线扫描与查看。show 按素材显示本机文件、云端 ID、使用分镜
-python .projects/tools/videos.py scan "城市漫游/第一集"
-python .projects/tools/videos.py show "城市漫游/第一集"
+pnpm videos scan "城市漫游/第一集"
+pnpm videos show "城市漫游/第一集"
 ```
 
 - `init` 只建立本地记录。网页上新建的项目按明确 PID 关联，不按同名自动匹配。以项目为单位操作，系列本身没有 PID。
@@ -47,9 +47,9 @@ python .projects/tools/videos.py show "城市漫游/第一集"
 
 ```powershell
 # 仅在 Git 中登记云端素材，或补上已核实的本机对应关系
-python .projects/tools/videos.py link "城市漫游/第一集" 862
-python .projects/tools/videos.py link "城市漫游/第一集" 862 --file "视频/湖面.mp4" --clip 123456789
-python .projects/tools/videos.py link "城市漫游/第一集" 975 --source upload
+pnpm videos link "城市漫游/第一集" 862
+pnpm videos link "城市漫游/第一集" 862 --file "视频/湖面.mp4" --clip 123456789
+pnpm videos link "城市漫游/第一集" 975 --source upload
 ```
 
 标准版的分镜序号在剪辑后可能变化，引用用 `hs clip ls --pid 项目号 --json` 返回的 9 位 `clip_id`。Flow 附件不会自动入库，有可核对的数字附件 ID 时可用 `--source flow --file 文件相对路径` 手工登记，否则在项目记忆中描述附件用途。
@@ -60,10 +60,10 @@ python .projects/tools/videos.py link "城市漫游/第一集" 975 --source uplo
 
 ```powershell
 # 先估价。省略 --folder 时使用素材库顶层
-python .projects/tools/videos.py quote "城市漫游/第一集" "视频/湖面.mp4" --folder 42
+pnpm videos quote "城市漫游/第一集" "视频/湖面.mp4" --folder 42
 
 # 仅当用户明确同意文件、目标和报价后执行。下例假设批准了 6 积分
-python .projects/tools/videos.py upload "城市漫游/第一集" "视频/湖面.mp4" --folder 42 --approve-credits 6
+pnpm videos upload "城市漫游/第一集" "视频/湖面.mp4" --folder 42 --approve-credits 6
 ```
 
 上传前会重新报价，费用有变化或报价不完整就停止。上传的文件可能还在分析，用 `sync` 核对就绪状态。遇到超时或不确定的结果，先用 `status` 核对，再用 `link` 补记已有 ID。
@@ -74,4 +74,4 @@ python .projects/tools/videos.py upload "城市漫游/第一集" "视频/湖面.
 
 - 协作前检查工作区和远端分支。完成一轮创作后查看 `git status`、`git diff` 与暂存区，核对文稿、文件名和 ID 可否分享，再按授权提交和推送。
 - `.gitignore` 按路径放行记忆、指定记录和工具。禁止强行添加素材、原始 API 响应、登录信息和导出文件。建议使用私有仓库。
-- 运行 `python -m unittest discover -s .projects/tools/tests -v` 验证工具。测试使用隔离目录和模拟的花生响应，不上传文件。
+- 运行 `pnpm check` 验证工具。测试使用隔离目录和模拟的花生响应，不上传文件。

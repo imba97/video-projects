@@ -2,13 +2,18 @@
 *
 !*/
 !/.gitignore
+!/package.json
+!/pnpm-lock.yaml
+!/pnpm-workspace.yaml
+!/tsconfig.json
+!/eslint.config.ts
+node_modules/
 !/AGENTS.md
 !/*/AGENTS.md
 !/*/*/AGENTS.md
 /.projects/**/AGENTS.md
 !/.projects/README.md
-!/.projects/tools/*.py
-!/.projects/tools/tests/*.py
+!/.projects/tools/**/*.ts
 
 !/.projects/*/project.json
 !/.projects/*/materials.json
@@ -24,4 +29,3 @@
 /.projects/**/exports/
 /.projects/**/previews/
 /.projects/**/tmp/
-/.projects/**/__pycache__/
