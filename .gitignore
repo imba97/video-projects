@@ -1,0 +1,27 @@
+# Only the project register, memories, records and tooling belong in Git.
+*
+!*/
+!/.gitignore
+!/AGENTS.md
+!/*/AGENTS.md
+!/*/*/AGENTS.md
+/.projects/**/AGENTS.md
+!/.projects/README.md
+!/.projects/tools/*.py
+!/.projects/tools/tests/*.py
+
+!/.projects/*/project.json
+!/.projects/*/materials.json
+!/.projects/*/clips.json
+!/.projects/*/文稿.md
+!/.projects/*/*/project.json
+!/.projects/*/*/materials.json
+!/.projects/*/*/clips.json
+!/.projects/*/*/文稿.md
+
+# Keep generated output private even if it has a record's filename.
+/.projects/**/.cache/
+/.projects/**/exports/
+/.projects/**/previews/
+/.projects/**/tmp/
+/.projects/**/__pycache__/
