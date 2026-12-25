@@ -9,6 +9,7 @@
   "scripts": {
     "videos": "esno .projects/tools/videos.ts",
     "render:flash-debug": "esno .projects/flash-debug/scenes/index.ts",
+    "cover:flash-debug": "esno .projects/flash-debug/scenes/cover.ts",
     "tools:check": "esno .projects/tools/check-tools.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

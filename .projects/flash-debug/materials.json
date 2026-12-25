@@ -590,6 +590,15 @@
       "clip_ids": [
         "100030"
       ]
+    },
+    {
+      "paths": [
+        "图片/06-封面-Flash-Debug.jpg"
+      ],
+      "cloud": [],
+      "clip_ids": [],
+      "sha256": "1d42404713c38e35fac139d5677d3752affd52a1fd21eca7ef5b62288b1d610e",
+      "bytes": 260552
     }
   ]
 }

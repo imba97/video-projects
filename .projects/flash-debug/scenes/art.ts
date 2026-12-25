@@ -60,10 +60,11 @@ export function arrow(x: number, y: number, w: number, c = mint) {
 export function group(x: number, y: number, s: number, inside: string) {
   return `<g transform="translate(${x},${y}) scale(${s})">${inside}</g>`
 }
-function bg() {
+export function bg(dotRadius = 1.6, dotColor = '#2a293a') {
   let g = ''
   for (let x = 0; x < 1920; x += 48) {
-    for (let y = 0; y < 1080; y += 48)g += dot(x, y, 1.6, '#2a293a')
+    for (let y = 0; y < 1080; y += 48)
+      g += dot(x, y, dotRadius, dotColor)
   }
   return `<defs><radialGradient id="bg" cx="70%" cy="0%" r="85%"><stop stop-color="#211e38"/><stop offset="1" stop-color="#0e0e16"/></radialGradient></defs>${
     box(0, 0, 1920, 1080, 'url(#bg)', 0)}${g}`
