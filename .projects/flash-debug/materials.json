@@ -1,0 +1,58 @@
+{
+  "assets": [
+    {
+      "paths": [
+        "图片/01-博客-Flutter日志.png"
+      ],
+      "cloud": [],
+      "clip_ids": [],
+      "sha256": "1fb1fbb6405185ecda0f2ad73df7332c2f653fcbaed63a308341c68c39e83bb4",
+      "bytes": 33412
+    },
+    {
+      "paths": [
+        "图片/02-博客-终端启动.png"
+      ],
+      "cloud": [],
+      "clip_ids": [],
+      "sha256": "6526c10c33f943f79af45ccb48b4bf03e11f0d4ac24dc7b273d81c718d78fda8",
+      "bytes": 352699
+    },
+    {
+      "paths": [
+        "图片/03-仓库-多来源日志.png"
+      ],
+      "cloud": [],
+      "clip_ids": [],
+      "sha256": "0f95c7c1f565c09ddfd91d91baeb26dccb225e81a9ca8068cbb94878bac2b199",
+      "bytes": 357234
+    },
+    {
+      "paths": [
+        "图片/04-Inspector图标.png"
+      ],
+      "cloud": [],
+      "clip_ids": [],
+      "sha256": "a2397fcb9e8129eb789e6a5b9e7eef8a83453e998f9221056d8dc8d6dcc4a4fa",
+      "bytes": 98272
+    },
+    {
+      "paths": [
+        "图片/05-实测-商品列表日志.png"
+      ],
+      "cloud": [],
+      "clip_ids": [],
+      "sha256": "5aa7187be5a5777a722b718777e1bdefddc311bedbcb62d052f33d90b7ca30e8",
+      "bytes": 131901
+    },
+    {
+      "paths": [
+        "录屏/01-实测-实时上报与错误筛选.mp4"
+      ],
+      "cloud": [],
+      "clip_ids": [],
+      "sha256": "9ab8f4946a4683daac2a5590edb7dbe744d1e9cd2f249fcf28d311793a0d9428",
+      "bytes": 185827
+    }
+  ]
+}
