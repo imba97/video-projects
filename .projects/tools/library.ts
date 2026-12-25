@@ -1,7 +1,7 @@
 import type { Run } from './huasheng.ts'
 import type { Workspace } from './workspace.ts'
 import { readText, safePath, writeJson } from './files.ts'
-import { cleanText, listing } from './huasheng.ts'
+import { cleanText, listing, materialStatus } from './huasheng.ts'
 
 interface Folder {
   id: string
@@ -54,7 +54,7 @@ export function refreshLibrary(index: Library, run: Run): Library {
         id,
         name: cleanText(file.name),
         folder: folder.id,
-        status: file.status ?? 'unknown',
+        status: materialStatus(file),
         aliases: saved?.aliases ?? [],
         usage: saved?.usage ?? '',
         restrictions: saved?.restrictions ?? '',

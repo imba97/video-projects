@@ -1,7 +1,7 @@
-import type { CloudFile, Id, Run } from './huasheng.ts'
+import type { CloudFile, Id, MaterialState, Run } from './huasheng.ts'
 import type { Materials } from './materials.ts'
 import { basename, extname } from 'node:path'
-import { catalog } from './huasheng.ts'
+import { catalog, materialStatus } from './huasheng.ts'
 import { fileHash } from './materials.ts'
 
 interface LinkOptions {
@@ -47,7 +47,7 @@ interface Estimate {
 
 interface Receipt {
   failed?: unknown[]
-  added?: { file_id: Id, status?: string }[]
+  added?: (MaterialState & { file_id: Id })[]
 }
 
 export function send(run: Run, assets: Materials, relative: string, folder?: string, approved?: number) {
@@ -66,11 +66,9 @@ export function send(run: Run, assets: Materials, relative: string, folder?: str
   if (asset.cloud.some(c => c.origin === 'library'))
     throw new Error('本记录已有入库 ID，请先核对，避免重复上传')
   const args = ['material', 'add', path]
-  if (folder !== undefined) {
-    if (!/^\d+$/.test(folder))
-      throw new Error('文件夹 ID 必须为数字')
-    args.push('--folder', folder)
-  }
+  if (folder !== undefined && !/^\d+$/.test(folder))
+    throw new Error('文件夹 ID 必须为数字')
+  // hs 估价只接受素材本身，目标文件夹在确认上传时指定。
   const estimate = run(...args, '--estimate') as Estimate
   const cost = estimate.estimated_credits_total
   if (estimate.estimated_credits_partial || !Number.isFinite(cost) || estimate.items?.length !== 1)
@@ -86,10 +84,13 @@ export function send(run: Run, assets: Materials, relative: string, folder?: str
     throw new Error('最新报价与授权不一致，未上传')
   if (fileHash(path) !== asset.sha256)
     throw new Error('报价后文件发生变化，未上传')
+  if (folder !== undefined)
+    args.push('--folder', folder)
   const result = run(...args) as Receipt
   if (result.failed?.length || result.added?.length !== 1 || !result.added[0].file_id)
     throw new Error('未确认上传结果，请先查询素材库，勿直接重试')
-  const { file_id, status } = result.added[0]
+  const { file_id } = result.added[0]
+  const status = materialStatus(result.added[0])
   console.log(`入库 ID ${file_id}，状态 ${status}，稍后用 sync 复核`)
   assets.link({
     origin: 'library',

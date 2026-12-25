@@ -97,6 +97,29 @@ it('仅报价、报价变化及不完整报价均不得上传', (t) => {
   assert.ok(calls.every(args => args.at(-1) === '--estimate'))
 })
 
+it('图片报价为零时保留解析状态，优先使用花生的状态文字', (t) => {
+  const { assets, file } = sample(t)
+  renameSync(file, file.replace(name, '头像.png'))
+  const calls: string[][] = []
+  const run: Run = (...args) => {
+    calls.push(args)
+    if (args.includes('--estimate')) {
+      return {
+        items: [{}],
+        estimated_credits_total: 0,
+      }
+    }
+    return {
+      added: [
+        { file_id: 51, status: 2, status_label: 'analysing' },
+      ],
+    }
+  }
+  send(run, assets(), '头像.png', '77', 0)
+  assert.equal(calls.length, 2)
+  assert.equal(assets().assets[0].cloud[0].status, 'analysing')
+})
+
 it('模拟批准单文件上传，记录素材 ID 并阻止重复上传', (t) => {
   const { assets, file } = sample(t)
   const calls: string[][] = []
@@ -111,6 +134,12 @@ it('模拟批准单文件上传，记录素材 ID 并阻止重复上传', (t) =>
         }
   }
   send(run, assets(), name, '77', 6)
+  assert.deepEqual(calls[0], [
+    'material',
+    'add',
+    file,
+    '--estimate',
+  ])
   assert.deepEqual(calls[1], [
     'material',
     'add',

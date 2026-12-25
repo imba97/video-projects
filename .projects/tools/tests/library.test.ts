@@ -49,7 +49,8 @@ it('公共素材跨目录移动后保留别名和限制，只访问登记的文�
             {
               id: 100,
               name: '新版',
-              status: 'ready',
+              status: 3,
+              status_label: 'ready',
               url: 'private',
             },
           ],

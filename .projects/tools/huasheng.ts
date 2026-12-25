@@ -48,9 +48,18 @@ export const hs: Run = (...args) => {
       : value)
 }
 
+export interface MaterialState {
+  status?: string | number
+  status_label?: string
+}
+
+export function materialStatus(file: MaterialState) {
+  return file.status_label || String(file.status ?? 'unknown')
+}
+
 interface Lists {
   projects: { pid: Id, name: string }
-  materials: { id: Id, name: string, is_folder?: boolean, kind?: string, bytes?: number, status?: string }
+  materials: MaterialState & { id: Id, name: string, is_folder?: boolean, kind?: string, bytes?: number }
 }
 
 type Page<K extends keyof Lists> = Record<K, Lists[K][]> & {
@@ -93,7 +102,7 @@ export function catalog(run: Run) {
         name: cleanText(file.name),
         kind: file.kind,
         bytes: file.bytes,
-        status: file.status,
+        status: materialStatus(file),
       })
     }
   }
