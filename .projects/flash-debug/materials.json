@@ -11,15 +11,6 @@
     },
     {
       "paths": [
-        "图片/02-博客-终端启动.png"
-      ],
-      "cloud": [],
-      "clip_ids": [],
-      "sha256": "6526c10c33f943f79af45ccb48b4bf03e11f0d4ac24dc7b273d81c718d78fda8",
-      "bytes": 352699
-    },
-    {
-      "paths": [
         "图片/03-仓库-多来源日志.png"
       ],
       "cloud": [],
@@ -53,6 +44,42 @@
       "clip_ids": [],
       "sha256": "9ab8f4946a4683daac2a5590edb7dbe744d1e9cd2f249fcf28d311793a0d9428",
       "bytes": 185827
+    },
+    {
+      "paths": [
+        "录屏/A-长列表与自动跟随.mp4"
+      ],
+      "cloud": [],
+      "clip_ids": [],
+      "sha256": "d85b2020cbdc76dbe532d9a0613479f523730abdf2a0e888c2690a2686d8ed81",
+      "bytes": 16223650
+    },
+    {
+      "paths": [
+        "录屏/B-筛选搜索与响应详情.mp4"
+      ],
+      "cloud": [],
+      "clip_ids": [],
+      "sha256": "acb23c9beeceaca5ffd5d2c17e45480aa1e731dcd150f0217d2591c28eecf676",
+      "bytes": 7544899
+    },
+    {
+      "paths": [
+        "录屏/C-多格式日志详情.mp4"
+      ],
+      "cloud": [],
+      "clip_ids": [],
+      "sha256": "2a548a4100e46c6fd4bc07698a49889ffee7fe3a8efc90eeb75d49ed609a7cc3",
+      "bytes": 1866851
+    },
+    {
+      "paths": [
+        "录屏/D-多选复制与粘贴.mp4"
+      ],
+      "cloud": [],
+      "clip_ids": [],
+      "sha256": "bd1577bbc608f74df1a9b03146b57b65239def5d331a05c672700d881f4b8d35",
+      "bytes": 4440599
     }
   ]
 }
