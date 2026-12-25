@@ -8,6 +8,7 @@
   },
   "scripts": {
     "videos": "esno .projects/tools/videos.ts",
+    "tools:check": "esno .projects/tools/check-tools.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
@@ -23,6 +24,7 @@
     "esno": "^4.8.0",
     "jiti": "^2.7.0",
     "nano-staged": "^1.0.2",
+    "sharp": "^0.35.6",
     "simple-git-hooks": "^2.14.0",
     "typescript": "6.0.3"
   },

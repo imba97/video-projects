@@ -2,6 +2,7 @@ import { resolve } from 'node:path'
 import process from 'node:process'
 import { Command, Option } from 'commander'
 import { hs } from './huasheng.ts'
+import { library } from './library.ts'
 import { Materials } from './materials.ts'
 import { show, status, sync, syncOne } from './projects.ts'
 import { link, send } from './transfer.ts'
@@ -13,6 +14,11 @@ const cli = new Command().name('pnpm videos').description('花生视频项目和
 cli.command('status')
   .description('只读盘点花生项目和素材，显示未关联项目')
   .action(() => status(workspace, hs))
+
+cli.command('library [query]')
+  .description('按名称、别名、用途或 ID 查找公共素材')
+  .option('--sync', '从花生更新本地公共素材索引')
+  .action((query, options) => library(workspace, query, options.sync ? hs : undefined))
 
 cli.command('show <path>')
   .description('离线查看一个项目的本机文件、云端 ID 和分镜引用')

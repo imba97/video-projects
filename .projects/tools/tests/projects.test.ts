@@ -146,6 +146,9 @@ it('git 收录记忆、配置和脚本，排除媒体、密钥、依赖和缓存
     'pnpm-lock.yaml',
     'eslint.config.ts',
     '.projects/tools/videos.ts',
+    '.agents/skills/tool-setup/SKILL.md',
+    '.agents/skills/tool-setup/agents/openai.yaml',
+    '.projects/library/index.json',
     '.projects/tools/tests/example.test.ts',
     '.projects/独立/project.json',
     '.projects/漫游/第一集/materials.json',
@@ -162,6 +165,8 @@ it('git 收录记忆、配置和脚本，排除媒体、密钥、依赖和缓存
     '.projects/独立/log.txt',
     '.projects/漫游/第一集/签名链接.json',
     '素材.zip',
+    '.agents/skills/tool-setup/private.json',
+    '.projects/library/片头.mp4',
     'node_modules/foo/AGENTS.md',
   ]
   for (const path of [

@@ -1,0 +1,4 @@
+interface:
+  display_name: "工具初始化"
+  short_description: "恢复视频项目依赖并验证 Sharp、FFmpeg 和花生 CLI"
+  default_prompt: "请用 $tool-setup 初始化本机的视频创作工具，检查缺失项并验证安装结果。"

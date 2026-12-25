@@ -13,6 +13,9 @@ node_modules/
 !/*/*/AGENTS.md
 /.projects/**/AGENTS.md
 !/.projects/README.md
+!/.projects/library/index.json
+!/.agents/skills/*/SKILL.md
+!/.agents/skills/*/agents/openai.yaml
 !/.projects/tools/**/*.ts
 
 !/.projects/*/project.json

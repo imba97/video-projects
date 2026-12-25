@@ -5,6 +5,7 @@ import { dirname, join, resolve, sep } from 'node:path'
 const reserved = new Set([
   'node_modules',
   'tools',
+  'library',
   'tmp',
   'previews',
   'exports',

@@ -18,14 +18,18 @@ export interface CloudFile {
 
 export type Inventory = Map<string, CloudFile>
 
-export const hs: Run = (...args) => {
+export function hsBinary() {
   const home = process.env.HS_HOME || join(homedir(), '.hs')
   const binary = join(home, 'bin', process.platform === 'win32'
     ? 'hs.exe'
     : 'hs')
-  const result = spawnSync(existsSync(binary)
+  return existsSync(binary)
     ? binary
-    : 'hs', [...args, '--json', '--deadline', '90'], {
+    : 'hs'
+}
+
+export const hs: Run = (...args) => {
+  const result = spawnSync(hsBinary(), [...args, '--json', '--deadline', '90'], {
     encoding: 'utf8',
     windowsHide: true,
     maxBuffer: 64 * 1024 * 1024,
