@@ -25,7 +25,7 @@ const estimate = {
 
 function sample(t: TestContext) {
   const { workspace, entry, root } = fixture(t)
-  const file = join(root, entry.path, name)
+  const file = join(root, 'projects', entry.path, name)
   writeText(file, 'sample')
   const assets = () => new Materials(workspace, entry)
   return { assets, file, workspace, entry }

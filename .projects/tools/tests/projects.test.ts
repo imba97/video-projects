@@ -18,12 +18,25 @@ it('重复初始化保留手写记忆、别名和系列', (t) => {
   syncOne(workspace, workspace.init(entry.path))
   assert.equal(readText(index), first)
   assert.match(readText(memory), /保留原声/)
-  assert.ok(existsSync(join(root, '漫游/AGENTS.md')))
+  assert.ok(existsSync(join(root, 'projects/漫游/AGENTS.md')))
   assert.ok(existsSync(workspace.record(entry, 'materials.json')))
   assert.equal(new Workspace(root).get(entry.path).alias, '第一站')
 })
 
-it('拒绝越界、同名系列及依赖目录，盘点跳过 node_modules', (t) => {
+it('独立项目和系列接受索引路径和短路径，镜像不重复项目根目录', (t) => {
+  const { workspace, root, index } = fixture(t)
+  const entry = workspace.init('projects/独立')
+  assert.equal(workspace.memoryPath(entry), join(root, 'projects/独立/AGENTS.md'))
+  assert.equal(workspace.record(entry, '文稿.md'), join(root, '.projects/独立/文稿.md'))
+  assert.equal(workspace.init('独立'), entry)
+  assert.equal(workspace.get('projects\\漫游\\第一集').path, '漫游/第一集')
+  assert.match(readText(index), /\| projects\/漫游\/第一集 \|/)
+  assert.match(readText(index), /\| projects\/独立 \|/)
+  assert.equal(new Workspace(root).get('独立').path, '独立')
+  assert.ok(!existsSync(join(root, '独立')))
+})
+
+it('拒绝越界和同名系列，盘点只查看 projects 内的项目与系列', (t) => {
   const { workspace, root } = fixture(t)
   for (const bad of [
     '../逃逸',
@@ -35,12 +48,19 @@ it('拒绝越界、同名系列及依赖目录，盘点跳过 node_modules', (t)
     '.git',
     '漫游',
     'node_modules',
+    'projects',
+    'projects/../逃逸',
+    'projects/漫游/第一集/多余',
   ])
     assert.throws(() => workspace.init(bad))
-  writeText(join(root, 'node_modules/pkg/package.json'), '{}')
+  writeText(join(root, '无关目录/文件'), '')
+  writeText(join(root, 'projects/node_modules/pkg/package.json'), '{}')
+  writeText(join(root, 'projects/漫游/第二集/文件'), '')
   const log = t.mock.method(console, 'log', () => {})
   status(workspace, () => ({ projects: [], total: 0, materials: [] }))
-  assert.doesNotMatch(JSON.stringify(log.mock.calls), /node_modules/)
+  const output = JSON.stringify(log.mock.calls)
+  assert.doesNotMatch(output, /node_modules|无关目录/)
+  assert.match(output, /漫游\/第二集/)
 })
 
 it('核对 PID、分镜和手改冲突，重复同步不产生差异', (t) => {
@@ -138,8 +158,9 @@ it('git 收录记忆、配置和脚本，排除媒体、密钥、依赖和缓存
   const keep = [
     'AGENTS.md',
     '.gitignore',
-    '漫游/AGENTS.md',
-    '漫游/第一集/AGENTS.md',
+    'projects/独立/AGENTS.md',
+    'projects/漫游/AGENTS.md',
+    'projects/漫游/第一集/AGENTS.md',
     'package.json',
     'tsconfig.json',
     'pnpm-workspace.yaml',
@@ -156,8 +177,9 @@ it('git 收录记忆、配置和脚本，排除媒体、密钥、依赖和缓存
     '.projects/独立/clips.json',
   ]
   const ignore = [
-    '漫游/第一集/原片.mp4',
-    '漫游/第一集/图/样张.PNG',
+    '漫游/AGENTS.md',
+    'projects/漫游/第一集/原片.mp4',
+    'projects/漫游/第一集/图/样张.PNG',
     '.env',
     '.hs/credentials.json',
     '.projects/漫游/第一集/.cache/files.json',

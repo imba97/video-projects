@@ -3,6 +3,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, wri
 import { dirname, join, resolve, sep } from 'node:path'
 
 const reserved = new Set([
+  'projects',
   'node_modules',
   'tools',
   'library',
@@ -20,7 +21,7 @@ export function label(text: string) {
 }
 
 export function directory(value: string) {
-  const path = value.replaceAll('\\', '/').replace(/\/+$/, '')
+  const path = value.replaceAll('\\', '/').replace(/\/+$/, '').replace(/^projects\//i, '')
   const names = path.split('/')
   if (names.length > 2)
     throw new Error('目录只支持 项目 或 系列/项目')

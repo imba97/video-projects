@@ -90,7 +90,7 @@ export class Materials {
 
   constructor(workspace: Workspace, entry: Entry) {
     this.path = workspace.record(entry, 'materials.json')
-    this.root = safePath(workspace.root, entry.path)
+    this.root = safePath(workspace.projects, entry.path)
     this.assets = readJson<{ assets: Asset[] }>(this.path, { assets: [] }).assets
     const current = scan(this.root, workspace.record(entry, '.cache/files.json'))
     const byHash = new Map(this.assets.filter(a => a.sha256).map(a => [a.sha256, a]))

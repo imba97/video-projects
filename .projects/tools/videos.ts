@@ -9,7 +9,7 @@ import { link, send } from './transfer.ts'
 import { Workspace } from './workspace.ts'
 
 const workspace = new Workspace(resolve(import.meta.dirname, '../..'))
-const cli = new Command().name('pnpm videos').description('花生视频项目和素材记录')
+const cli = new Command().name('pnpm videos').description('花生视频项目和素材记录。路径相对 projects/，也可带 projects/ 前缀。')
 
 cli.command('status')
   .description('只读盘点花生项目和素材，显示未关联项目')

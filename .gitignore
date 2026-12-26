@@ -9,9 +9,8 @@
 !/eslint.config.ts
 node_modules/
 !/AGENTS.md
-!/*/AGENTS.md
-!/*/*/AGENTS.md
-/.projects/**/AGENTS.md
+!/projects/*/AGENTS.md
+!/projects/*/*/AGENTS.md
 !/.projects/README.md
 !/.projects/library/index.json
 !/.agents/skills/*/SKILL.md

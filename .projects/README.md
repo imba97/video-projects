@@ -2,6 +2,19 @@
 
 在工作区根目录与 AI 对话即可。总索引在 [AGENTS.md](../AGENTS.md)，每个项目和系列各有一份创作记忆。
 
+## 目录对应关系
+
+独立项目和系列统一放在 `projects/`。在总索引中写完整路径，运行 `pnpm videos` 时可以省略开头的 `projects/`。同一项目的记录按相同层级放在 `.projects/`。
+
+| 命令中的项目相对目录 | 创作记忆和本地素材 | 文稿、源码和预览 |
+| --- | --- | --- |
+| `flash-debug` | [projects/flash-debug/](../projects/flash-debug/AGENTS.md) | [.projects/flash-debug/](flash-debug/分镜.md) |
+| `城市漫游/第一集` | `projects/城市漫游/第一集/` | `.projects/城市漫游/第一集/` |
+
+旧设备拉取迁移提交后，Git 只会移动受跟踪的记忆文件。请将原目录内自存的媒体按原层级移入对应的 `projects/` 子目录，先核对同名文件，再运行 `pnpm videos scan flash-debug`。素材清单的路径相对项目本身，无需重建关联。
+
+## 保存与恢复
+
 | 内容 | 保存位置 | 换电脑后如何找回 |
 | --- | --- | --- |
 | 项目名、别名、约定、决定 | 根目录和各级 `AGENTS.md` | Git |

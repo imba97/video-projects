@@ -1,6 +1,6 @@
 import type { Inventory, Run } from './huasheng.ts'
 import type { Entry, Workspace } from './workspace.ts'
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { label, safePath, writeJson, writeText } from './files.ts'
 import { catalog, listing } from './huasheng.ts'
 import { Materials } from './materials.ts'
@@ -29,8 +29,10 @@ export function show(workspace: Workspace, entry: Entry) {
 
 function inspectDirectories(workspace: Workspace, parent?: string) {
   const root = parent
-    ? safePath(workspace.root, parent)
-    : workspace.root
+    ? safePath(workspace.projects, parent)
+    : workspace.projects
+  if (!existsSync(root))
+    return
   for (const child of readdirSync(root, { withFileTypes: true })) {
     if (!child.isDirectory() || child.name.startsWith('.') || child.name.toLowerCase() === 'node_modules')
       continue

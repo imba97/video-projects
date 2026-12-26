@@ -20,7 +20,7 @@ function row(e: Entry) {
     e.alias,
     e.kind,
     e.series,
-    e.path,
+    `projects/${e.path}`,
     e.pid,
     e.state,
   ].map(label).join(' | ')} |`
@@ -28,6 +28,7 @@ function row(e: Entry) {
 
 export class Workspace {
   readonly entries = new Map<string, Entry>()
+  readonly projects: string
   readonly mirror: string
   private index: string
   private prefix: string
@@ -35,6 +36,7 @@ export class Workspace {
   private header: string[]
 
   constructor(readonly root: string) {
+    this.projects = safePath(root, 'projects')
     this.mirror = safePath(root, '.projects')
     this.index = safePath(root, 'AGENTS.md')
     const text = readText(this.index)
@@ -157,7 +159,7 @@ export class Workspace {
   }
 
   memoryPath(entry: Entry) {
-    return safePath(this.root, `${entry.path}/AGENTS.md`)
+    return safePath(this.projects, `${entry.path}/AGENTS.md`)
   }
 
   memory(entry: Entry, pid = entry.pid) {

@@ -27,13 +27,13 @@
 
 ## 创作文档
 
-[资料与来源](../.projects/flash-debug/资料.md) · [口播稿](../.projects/flash-debug/文稿.md) · [分镜与补录清单](../.projects/flash-debug/分镜.md) · [素材记录](../.projects/flash-debug/materials.json)
+[资料与来源](../../.projects/flash-debug/资料.md) · [口播稿](../../.projects/flash-debug/文稿.md) · [分镜与补录清单](../../.projects/flash-debug/分镜.md) · [素材记录](../../.projects/flash-debug/materials.json)
 
-本期配色、录屏标注、时间换算和重绘方法见[分镜制作记录](../.projects/flash-debug/分镜.md#画面制作与重绘)。在根目录用 `pnpm render:flash-debug 18` 可单独重绘第 18 镜，不改变花生项目。
+本期配色、录屏标注、时间换算和重绘方法见[分镜制作记录](../../.projects/flash-debug/分镜.md#画面制作与重绘)。在根目录用 `pnpm render:flash-debug 18` 可单独重绘第 18 镜，不改变花生项目。
 
 ## 决定与进度
 
-- 已关联[花生项目](https://www.huasheng.cn/video/306917994102969)。标准配音版首轮已试读 30 段，按原稿核对通过。音频与待核对的发音见[分镜中的试听记录](../.projects/flash-debug/分镜.md#首版配音试听)。
+- 已关联[花生项目](https://www.huasheng.cn/video/306917994102969)。标准配音版首轮已试读 30 段，按原稿核对通过。音频与待核对的发音见[分镜中的试听记录](../../.projects/flash-debug/分镜.md#首版配音试听)。
 - 用户反馈首版「标准配音版」（`1660024`）效果不太好，已亲自在花生切换为「精准自然版」（`1660023`），确认用 1.4 倍速。30 镜合计约 3 分 33 秒，剪辑以这版字幕和时长为准。本地首版音频仅留作对照。
 - 本期只用自己的素材和自制说明画面，避免自动检索替换。30 镜已逐一替换并核对素材 ID。录屏 A～D 已按 1.4 倍口播剪入，花生编辑上传的合成片名为 `FD-140-镜号.mp4`，原片单独留存。待用户审片，未发布。
 - 0.5.2 实测 ANSI 详情显示转义码，口播不宣称还原颜色。

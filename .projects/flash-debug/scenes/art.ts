@@ -7,7 +7,7 @@ import { renderLandscape } from '../../tools/render/video.ts'
 import { timing } from './timing.ts'
 
 export type { Layer }
-export const root = join(import.meta.dirname, '../../../flash-debug')
+export const root = join(import.meta.dirname, '../../../projects/flash-debug')
 export const num = (i: number) => String(i).padStart(2, '0')
 export function work(i: number) {
   const dir = join(import.meta.dirname, '../.cache/render', num(i))
