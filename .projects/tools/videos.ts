@@ -1,6 +1,9 @@
+import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import process from 'node:process'
+import { pathToFileURL } from 'node:url'
 import { Command, Option } from 'commander'
+import { backup } from './backup.ts'
 import { hs } from './huasheng.ts'
 import { library } from './library.ts'
 import { Materials } from './materials.ts'
@@ -67,12 +70,31 @@ cli.command('upload <path> <file>')
     send(hs, materials(path), file, options.folder, Number(options.approveCredits))
   })
 
-try {
-  cli.parse()
+cli.command('backup <path>')
+  .description('在项目的 exports 中生成本地 ZIP 和校验文件')
+  .action(path => backup(workspace, workspace.get(path)))
+
+cli.enablePositionalOptions()
+for (const [action, description] of Object.entries({ render: '渲染分镜', assemble: '合成本地视频', cover: '生成封面' })) {
+  cli.command(`${action} <path> [args...]`)
+    .description(description)
+    .passThroughOptions()
+    .action(async (path, args: string[]) => {
+      const entry = workspace.get(path)
+      workspace.memory(entry)
+      let script = workspace.record(entry, `scenes/${action}.ts`)
+      if (action === 'render' && !existsSync(script))
+        script = workspace.record(entry, 'scenes/index.ts')
+      if (!existsSync(script))
+        throw new Error(`${entry.name} 尚无${description}入口，请检查 scenes/${action}.ts`)
+      process.argv = [process.execPath, script, ...args]
+      await import(pathToFileURL(script).href)
+    })
 }
-catch (error) {
+
+cli.parseAsync().catch((error) => {
   console.error('操作中止：', error instanceof Error
     ? error.message
     : String(error))
   process.exitCode = 1
-}
+})

@@ -8,8 +8,6 @@
   },
   "scripts": {
     "videos": "esno .projects/tools/videos.ts",
-    "render:flash-debug": "esno .projects/flash-debug/scenes/index.ts",
-    "cover:flash-debug": "esno .projects/flash-debug/scenes/cover.ts",
     "tools:check": "esno .projects/tools/check-tools.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -20,12 +18,16 @@
   },
   "devDependencies": {
     "@antfu/eslint-config": "^10.0.0",
+    "@motion-canvas/2d": "^3.17.2",
+    "@motion-canvas/core": "^3.17.2",
     "@types/node": "^26.6.12",
     "commander": "^15.1.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "esno": "^4.8.0",
     "jiti": "^2.7.0",
     "nano-staged": "^1.0.2",
+    "playwright-core": "^1.66.1",
     "sharp": "^0.35.6",
     "simple-git-hooks": "^2.14.0",
     "typescript": "6.0.3"

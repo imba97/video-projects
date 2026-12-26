@@ -20,7 +20,7 @@ function renderer(i: number) {
 async function main() {
   const args = process.argv.slice(2)
   if (!args.length || args.includes('--help')) {
-    console.log('用 pnpm render:flash-debug 7 18 重绘指定镜头，或用 --all 重绘全部。只写入本地 .cache/render。')
+    console.log('用 pnpm videos render flash-debug 7 18 重绘指定镜头，或用 --all 重绘全部。只写入本地 .cache/render。')
   }
   else {
     const indexes = args.length === 1 && args[0] === '--all'

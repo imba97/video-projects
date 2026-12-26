@@ -101,6 +101,23 @@ export class Workspace {
     writeText(this.index, this.prefix + table + this.suffix)
   }
 
+  snapshot(entry: Entry) {
+    const rows = [
+      ...this.entries.values(),
+    ]
+      .filter(e => e === entry || entry.path.startsWith(`${e.path}/`))
+      .map(row)
+    return [
+      `# ${entry.name} 项目备份`,
+      '',
+      START,
+      ...this.header,
+      ...rows,
+      END,
+      '',
+    ].join('\n')
+  }
+
   record(entry: Entry, file: string) {
     return safePath(this.mirror, `${entry.path}/${file}`)
   }

@@ -29,7 +29,7 @@
 
 [资料与来源](../../.projects/flash-debug/资料.md) · [口播稿](../../.projects/flash-debug/文稿.md) · [分镜与补录清单](../../.projects/flash-debug/分镜.md) · [素材记录](../../.projects/flash-debug/materials.json)
 
-本期配色、录屏标注、时间换算和重绘方法见[分镜制作记录](../../.projects/flash-debug/分镜.md#画面制作与重绘)。在根目录用 `pnpm render:flash-debug 18` 可单独重绘第 18 镜，不改变花生项目。
+本期配色、录屏标注、时间换算和重绘方法见[分镜制作记录](../../.projects/flash-debug/分镜.md#画面制作与重绘)。在根目录用 `pnpm videos render flash-debug 18` 可单独重绘第 18 镜，不改变花生项目。
 
 ## 决定与进度
 

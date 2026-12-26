@@ -26,6 +26,19 @@
 
 Git 不会恢复媒体文件。花生的素材库、编辑时的上传和 Flow 附件彼此有区别。现有 CLI 未提供完整工程打包还原命令，不能保证每个上传文件都能按原始字节取回。重要素材保留独立备份。
 
+## 本地制作和备份
+
+所有项目共用 `pnpm videos`，项目路径作为参数传入。新项目按需在自己的 `scenes/` 放入口，根目录无需登记新命令。
+
+| 命令 | 作用 |
+| --- | --- |
+| `pnpm videos render <项目路径> [参数]` | 执行 `scenes/render.ts`，兼容已有的 `scenes/index.ts` |
+| `pnpm videos assemble <项目路径>` | 执行 `scenes/assemble.ts` 合成本地预览 |
+| `pnpm videos cover <项目路径>` | 执行 `scenes/cover.ts` 生成封面 |
+| `pnpm videos backup <项目路径>` | 将 ZIP 和对应的 .sha256 写入该项目的 `exports/`，由本人上传飞牛 NAS |
+
+备份使用 Windows 自带的 tar.exe，其他平台需要 bsdtar。打包本机项目素材、项目及所属系列记忆、创作文档与记录、源码和依赖清单、预览目录里的常用媒体和时间轴。排除缓存、历史备份和其他项目。仅在花生的素材保留引用。解压到新目录后，先阅读 RESTORE.md，按 SHA256SUMS.txt 校验。根索引是单项目快照，避免覆盖工作区总索引。
+
 ## 常用操作
 
 换设备后可在本仓库调用 [工具初始化](../.agents/skills/tool-setup/SKILL.md)（`$tool-setup`）。用 `pnpm tools:check` 验证本机工具，加 `--cloud` 核对花生登录状态。

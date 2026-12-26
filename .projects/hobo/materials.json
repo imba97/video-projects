@@ -1,0 +1,22 @@
+{
+  "assets": [
+    {
+      "paths": [
+        "图片/01-Codex-SSH.png"
+      ],
+      "cloud": [],
+      "clip_ids": [],
+      "sha256": "6ca7caafebfc98b6b356f9ad8a7065a5ca36019300275c21634e588e1686e784",
+      "bytes": 84243
+    },
+    {
+      "paths": [
+        "图片/02-封面-Hobo.jpg"
+      ],
+      "cloud": [],
+      "clip_ids": [],
+      "sha256": "a7fccf32247f3779abb6bcebc073a1421a094506c2492867ecc5d2ea8d13cad6",
+      "bytes": 742606
+    }
+  ]
+}

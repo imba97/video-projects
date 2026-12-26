@@ -1,0 +1,753 @@
+{
+  "pid": "307282864922640",
+  "clips": [
+    {
+      "idx": 1,
+      "clip_id": 100001,
+      "state": 1,
+      "duration_s": 2.222857142857143,
+      "footage_s": 19.686,
+      "apply_from": 0,
+      "content": "Hello 各位好，\n我是 imba久期。"
+    },
+    {
+      "idx": 2,
+      "clip_id": 100002,
+      "state": 1,
+      "duration_s": 1.9485714285714288,
+      "footage_s": 3,
+      "apply_from": 0,
+      "content": "最近，\n我经常需要出差。"
+    },
+    {
+      "idx": 3,
+      "clip_id": 100003,
+      "state": 1,
+      "duration_s": 2.645714285714286,
+      "footage_s": 3.938,
+      "apply_from": 0,
+      "content": "为了方便，\n我一般就带一台轻薄本。"
+    },
+    {
+      "idx": 4,
+      "clip_id": 100004,
+      "state": 1,
+      "duration_s": 3.4414285714285713,
+      "footage_s": 3.24,
+      "apply_from": 0,
+      "content": "不过它的性能一般，\n跑起项目来就有点吃力了。"
+    },
+    {
+      "idx": 5,
+      "clip_id": 100005,
+      "state": 1,
+      "duration_s": 6.095,
+      "footage_s": 9.72,
+      "apply_from": 0,
+      "content": "所以我一般是用 Codex，\n通过 SSH 连到开发机上写代码。"
+    },
+    {
+      "idx": 6,
+      "clip_id": 100006,
+      "state": 1,
+      "duration_s": 1.517857142857143,
+      "footage_s": 17.867,
+      "apply_from": 0,
+      "content": "我已经配好了两台。"
+    },
+    {
+      "idx": 7,
+      "clip_id": 100007,
+      "state": 1,
+      "duration_s": 4.685714285714286,
+      "footage_s": 4.972,
+      "apply_from": 0,
+      "content": "一台在公司，\n跑公司项目，\n一台在家，\n跑自己的项目。"
+    },
+    {
+      "idx": 8,
+      "clip_id": 100008,
+      "state": 1,
+      "duration_s": 7.92,
+      "footage_s": 7.08,
+      "apply_from": 0,
+      "content": "比如有一轮测试要跑挺久的，\n我把任务布置好，\n等测试在开发机上独立跑起来，\n就可以把笔记本合上了。"
+    },
+    {
+      "idx": 9,
+      "clip_id": 100009,
+      "state": 1,
+      "duration_s": 2.4964285714285714,
+      "footage_s": 16.6,
+      "apply_from": 0,
+      "content": "下次打开电脑，\n直接看结果就行。"
+    },
+    {
+      "idx": 10,
+      "clip_id": 100010,
+      "state": 1,
+      "duration_s": 6.369285714285715,
+      "footage_s": 7.1,
+      "apply_from": 0,
+      "content": "用起来挺方便的。\n不过一开始配这两台开发机的时候，\n最麻烦的就是处理私钥。"
+    },
+    {
+      "idx": 11,
+      "clip_id": 100011,
+      "state": 1,
+      "duration_s": 4.627142857142857,
+      "footage_s": 4.161,
+      "apply_from": 0,
+      "content": "我平时用 Git 拉代码，\n走的是 SSH。"
+    },
+    {
+      "idx": 12,
+      "clip_id": 100012,
+      "state": 1,
+      "duration_s": 3.0100000000000007,
+      "footage_s": 8.061,
+      "apply_from": 0,
+      "content": "提交代码的时候，\n我还会用 GPG 签个名。"
+    },
+    {
+      "idx": 13,
+      "clip_id": 100013,
+      "state": 1,
+      "duration_s": 4.171428571428572,
+      "footage_s": 3.366,
+      "apply_from": 0,
+      "content": "这样别人就能验证，\n这次提交是不是用我的密钥签的。"
+    },
+    {
+      "idx": 14,
+      "clip_id": 100014,
+      "state": 1,
+      "duration_s": 4.08,
+      "footage_s": 6,
+      "apply_from": 0,
+      "content": "我之前的做法，\n就是把要用的私钥拷到开发机上。"
+    },
+    {
+      "idx": 15,
+      "clip_id": 100015,
+      "state": 1,
+      "duration_s": 3.225714285714286,
+      "footage_s": 4.567,
+      "apply_from": 0,
+      "content": "家里的电脑要配一遍，\n公司的电脑也得配一遍。"
+    },
+    {
+      "idx": 16,
+      "clip_id": 100016,
+      "state": 1,
+      "duration_s": 5.6971428571428575,
+      "footage_s": 5.255,
+      "apply_from": 0,
+      "content": "配置麻烦是一方面，\n更让我不放心的是，\n私钥就这么散落在好几台电脑上。"
+    },
+    {
+      "idx": 17,
+      "clip_id": 100017,
+      "state": 1,
+      "duration_s": 4.594285714285715,
+      "footage_s": 9.2,
+      "apply_from": 0,
+      "content": "哪天有台电脑我不用了，\n要是忘了删，\n上面就还留着一份私钥。"
+    },
+    {
+      "idx": 18,
+      "clip_id": 100018,
+      "state": 1,
+      "duration_s": 6.758571428571429,
+      "footage_s": 12.446,
+      "apply_from": 0,
+      "content": "所以我就想，\n能不能把私钥只留在随身带的笔记本上，\n哪台开发机要用，\n就发个请求回来？"
+    },
+    {
+      "idx": 19,
+      "clip_id": 100019,
+      "state": 1,
+      "duration_s": 6.062142857142858,
+      "footage_s": 6.6,
+      "apply_from": 0,
+      "content": "今天想跟大家介绍的这个命令行工具，\n就叫 Hobo，\n是用 Rust 写的。"
+    },
+    {
+      "idx": 20,
+      "clip_id": 100020,
+      "state": 1,
+      "duration_s": 4.137857142857143,
+      "footage_s": 3.1,
+      "apply_from": 0,
+      "content": "它能帮我把笔记本上的 Git 配置\n和公钥同步到开发机上。"
+    },
+    {
+      "idx": 21,
+      "clip_id": 100021,
+      "state": 1,
+      "duration_s": 1.4264285714285716,
+      "footage_s": 3.3,
+      "apply_from": 0,
+      "content": "私钥就留在笔记本里。"
+    },
+    {
+      "idx": 22,
+      "clip_id": 100022,
+      "state": 1,
+      "duration_s": 7.214285714285714,
+      "footage_s": 8.333,
+      "apply_from": 0,
+      "content": "拿签名来说，\n我在开发机上提交代码，\n到了要签名这一步，\n开发机就把请求发回笔记本。"
+    },
+    {
+      "idx": 23,
+      "clip_id": 100023,
+      "state": 1,
+      "duration_s": 2.7121428571428576,
+      "footage_s": 10.611,
+      "apply_from": 0,
+      "content": "笔记本签好，\n再把签名传回去。"
+    },
+    {
+      "idx": 24,
+      "clip_id": 100024,
+      "state": 1,
+      "duration_s": 3.2592857142857143,
+      "footage_s": 3.571,
+      "apply_from": 0,
+      "content": "这里用到的转发功能，\nSSH 本身就支持。"
+    },
+    {
+      "idx": 25,
+      "clip_id": 100025,
+      "state": 1,
+      "duration_s": 7.952857142857144,
+      "footage_s": 22.44,
+      "apply_from": 0,
+      "content": "我觉得 Hobo 方便的地方在于，\n从一开始配 Git，\n到平时开转发、检查签名，\n用这一个工具就能搞定。"
+    },
+    {
+      "idx": 26,
+      "clip_id": 100026,
+      "state": 1,
+      "duration_s": 2.645714285714286,
+      "footage_s": 7.933,
+      "apply_from": 0,
+      "content": "就拿刚才 Codex 里的\nremote-home 来演示。"
+    },
+    {
+      "idx": 27,
+      "clip_id": 100027,
+      "state": 1,
+      "duration_s": 7.314285714285715,
+      "footage_s": 20.7203,
+      "apply_from": 0,
+      "content": "remote-home 是我提前在笔记本的\nSSH 配置文件里给开发机起的别名，\n就是 Host 后面这个名字。"
+    },
+    {
+      "idx": 28,
+      "clip_id": 100028,
+      "state": 1,
+      "duration_s": 4.071428571428572,
+      "footage_s": 12.24,
+      "apply_from": 0,
+      "content": "下面两行填的是开发机的地址和登录用的用户名。"
+    },
+    {
+      "idx": 29,
+      "clip_id": 100029,
+      "state": 1,
+      "duration_s": 3.3171428571428576,
+      "footage_s": 3.966,
+      "apply_from": 0,
+      "content": "后面用 Hobo 的时候，\n直接写 remote-home 就行了。"
+    },
+    {
+      "idx": 30,
+      "clip_id": 100030,
+      "state": 1,
+      "duration_s": 7.372142857142857,
+      "footage_s": 10.5,
+      "apply_from": 0,
+      "content": "这次演示，\n我在 Linux 上用两个测试账号\n来模拟这两台开发机，\n名字就沿用刚才那两个。"
+    },
+    {
+      "idx": 31,
+      "clip_id": 100031,
+      "state": 1,
+      "duration_s": 3.6571428571428575,
+      "footage_s": 3.8,
+      "apply_from": 0,
+      "content": "Hobo 装在笔记本上就行，\n远程开发机用的是 Linux。"
+    },
+    {
+      "idx": 32,
+      "clip_id": 100032,
+      "state": 1,
+      "duration_s": 4.992142857142857,
+      "footage_s": 8.934,
+      "apply_from": 0,
+      "content": "笔记本上的 Git、SSH 和 GPG 我都提前配好了。"
+    },
+    {
+      "idx": 33,
+      "clip_id": 100033,
+      "state": 1,
+      "duration_s": 3.590714285714286,
+      "footage_s": 4.067,
+      "apply_from": 0,
+      "content": "先到开发机上看一眼，\nGit 的邮箱还是空的。"
+    },
+    {
+      "idx": 34,
+      "clip_id": 100034,
+      "state": 1,
+      "duration_s": 3.748571428571429,
+      "footage_s": 4.234,
+      "apply_from": 0,
+      "content": "回到笔记本，\n用 collect 收集本机的 Git 配置\n和公钥。"
+    },
+    {
+      "idx": 35,
+      "clip_id": 100035,
+      "state": 1,
+      "duration_s": 4.992142857142857,
+      "footage_s": 10.043,
+      "apply_from": 0,
+      "content": "这里面就有我提交代码用的名字、邮箱，\n还有签名密钥的指纹。"
+    },
+    {
+      "idx": 36,
+      "clip_id": 100036,
+      "state": 1,
+      "duration_s": 5.813571428571429,
+      "footage_s": 5.9,
+      "apply_from": 0,
+      "content": "接着用 add 把 remote-home 加进来，\n再跑一下 diff，\n看看 Hobo 准备改哪些文件。"
+    },
+    {
+      "idx": 37,
+      "clip_id": 100037,
+      "state": 1,
+      "duration_s": 2.3135714285714286,
+      "footage_s": 4.755,
+      "apply_from": 0,
+      "content": "这次一共列出了六个文件。"
+    },
+    {
+      "idx": 38,
+      "clip_id": 100038,
+      "state": 1,
+      "duration_s": 4.113571428571429,
+      "footage_s": 3.033,
+      "apply_from": 0,
+      "content": "这里有 Git 的配置文件，\n还有签名用的公钥和脚本。"
+    },
+    {
+      "idx": 39,
+      "clip_id": 100039,
+      "state": 1,
+      "duration_s": 5.788571428571428,
+      "footage_s": 5.56,
+      "apply_from": 0,
+      "content": "我一般会先对一下邮箱和密钥指纹，\n确认用的是哪套身份，\n再用 deploy 部署。"
+    },
+    {
+      "idx": 40,
+      "clip_id": 100040,
+      "state": 1,
+      "duration_s": 3.375,
+      "footage_s": 2.833,
+      "apply_from": 0,
+      "content": "部署完再跑一次 diff，\n显示 No changes。"
+    },
+    {
+      "idx": 41,
+      "clip_id": 100041,
+      "state": 1,
+      "duration_s": 5.357142857142858,
+      "footage_s": 5.8,
+      "apply_from": 0,
+      "content": "回到开发机上，\n刚才还是空的邮箱，\n现在已经有了，\n名字也跟笔记本上的一致。"
+    },
+    {
+      "idx": 42,
+      "clip_id": 100042,
+      "state": 1,
+      "duration_s": 3.8064285714285715,
+      "footage_s": 3.3,
+      "apply_from": 0,
+      "content": "接下来可以直接用 Hobo 的 test 命令试一下签名。"
+    },
+    {
+      "idx": 43,
+      "clip_id": 100043,
+      "state": 1,
+      "duration_s": 7.007142857142858,
+      "footage_s": 14.448,
+      "apply_from": 0,
+      "content": "确认之后，\n它会在开发机上临时建个仓库，\n做一次带签名的提交，\n再打一个带签名的标签。"
+    },
+    {
+      "idx": 44,
+      "clip_id": 100044,
+      "state": 1,
+      "duration_s": 3.0000000000000004,
+      "footage_s": 3.467,
+      "apply_from": 0,
+      "content": "这次提交和标签的签名都验证通过了。"
+    },
+    {
+      "idx": 45,
+      "clip_id": 100045,
+      "state": 1,
+      "duration_s": 4.842857142857143,
+      "footage_s": 5.466,
+      "apply_from": 0,
+      "content": "查邮箱的这个 SSH 窗口\n还连着 remote-home。\n这个窗口先留着。"
+    },
+    {
+      "idx": 46,
+      "clip_id": 100046,
+      "state": 1,
+      "duration_s": 4.412142857142857,
+      "footage_s": 4,
+      "apply_from": 0,
+      "content": "我在笔记本上再开一个终端，\n用 Hobo 连到同一个 remote-home。"
+    },
+    {
+      "idx": 47,
+      "clip_id": 100047,
+      "state": 1,
+      "duration_s": 6.714285714285715,
+      "footage_s": 11.8,
+      "apply_from": 0,
+      "content": "这次我要拉代码，\n还要给提交签名，\n所以把 SSH Agent 和 GPG 转发\n都打开。"
+    },
+    {
+      "idx": 48,
+      "clip_id": 100048,
+      "state": 1,
+      "duration_s": 6.825,
+      "footage_s": 23.667,
+      "apply_from": 0,
+      "content": "转发开着的时候，\n开发机上的其他程序也能发来请求，\n所以我只给自己信得过的机器开转发。"
+    },
+    {
+      "idx": 49,
+      "clip_id": 100049,
+      "state": 1,
+      "duration_s": 6.714285714285715,
+      "footage_s": 8.592,
+      "apply_from": 0,
+      "content": "先在 Hobo 打开的这个终端里，\n进到一个私有仓库，\n拉一下代码。"
+    },
+    {
+      "idx": 50,
+      "clip_id": 100050,
+      "state": 1,
+      "duration_s": 2.3385714285714285,
+      "footage_s": 8.667,
+      "apply_from": 0,
+      "content": "这一步，\n仓库要验证我的身份。"
+    },
+    {
+      "idx": 51,
+      "clip_id": 100051,
+      "state": 1,
+      "duration_s": 4.967142857142857,
+      "footage_s": 3.72,
+      "apply_from": 0,
+      "content": "开发机把认证请求交给笔记本上的\nSSH Agent 来处理。"
+    },
+    {
+      "idx": 52,
+      "clip_id": 100052,
+      "state": 1,
+      "duration_s": 1.517857142857143,
+      "footage_s": 3.2,
+      "apply_from": 0,
+      "content": "现在已经拉取成功了。"
+    },
+    {
+      "idx": 53,
+      "clip_id": 100053,
+      "state": 1,
+      "duration_s": 6.0285714285714285,
+      "footage_s": 28.992,
+      "apply_from": 0,
+      "content": "接下来我切回最开始那个 SSH 终端，\n给 README 补一行安装命令。"
+    },
+    {
+      "idx": 54,
+      "clip_id": 100054,
+      "state": 1,
+      "duration_s": 2.645714285714286,
+      "footage_s": 6.006,
+      "apply_from": 0,
+      "content": "看一下改动，\n就这一行。\n提交。"
+    },
+    {
+      "idx": 55,
+      "clip_id": 100055,
+      "state": 1,
+      "duration_s": 2.1892857142857145,
+      "footage_s": 3.003,
+      "apply_from": 0,
+      "content": "再验一下刚才这次提交的签名。"
+    },
+    {
+      "idx": 56,
+      "clip_id": 100056,
+      "state": 1,
+      "duration_s": 7.007142857142858,
+      "footage_s": 7.033,
+      "apply_from": 0,
+      "content": "这里显示 Good signature，\n下面这串指纹，\n跟笔记本上那把签名密钥的指纹也对上了。"
+    },
+    {
+      "idx": 57,
+      "clip_id": 100057,
+      "state": 1,
+      "duration_s": 5.15,
+      "footage_s": 8.6,
+      "apply_from": 0,
+      "content": "这两个窗口登录的是同一个账号，\n这个账号下只开了一条 GPG 转发。"
+    },
+    {
+      "idx": 58,
+      "clip_id": 100058,
+      "state": 1,
+      "duration_s": 5.083571428571429,
+      "footage_s": 26.766,
+      "apply_from": 0,
+      "content": "所以我在原来的窗口里提交，\n签名请求也能顺着这条连接发回笔记本。"
+    },
+    {
+      "idx": 59,
+      "clip_id": 100059,
+      "state": 1,
+      "duration_s": 2.5542857142857147,
+      "footage_s": 4,
+      "apply_from": 0,
+      "content": "再把另一台开发机 remote-fedora 也加进来。"
+    },
+    {
+      "idx": 60,
+      "clip_id": 100060,
+      "state": 1,
+      "duration_s": 4.047142857142858,
+      "footage_s": 3,
+      "apply_from": 0,
+      "content": "现在用 status，\n就能一起看这两台开发机的状态了。"
+    },
+    {
+      "idx": 61,
+      "clip_id": 100061,
+      "state": 1,
+      "duration_s": 6.335714285714285,
+      "footage_s": 7,
+      "apply_from": 0,
+      "content": "比如我在笔记本上换了一把签名密钥，\n重新收集一次配置，\n再用 sync 预览一下。"
+    },
+    {
+      "idx": 62,
+      "clip_id": 100062,
+      "state": 1,
+      "duration_s": 4.113571428571429,
+      "footage_s": 3.133,
+      "apply_from": 0,
+      "content": "这里列出了两台开发机，\n每台都有三个文件要更新。"
+    },
+    {
+      "idx": 63,
+      "clip_id": 100063,
+      "state": 1,
+      "duration_s": 1.9735714285714285,
+      "footage_s": 3.5,
+      "apply_from": 0,
+      "content": "这次我先给 remote-home 部署。"
+    },
+    {
+      "idx": 64,
+      "clip_id": 100064,
+      "state": 1,
+      "duration_s": 6.277857142857143,
+      "footage_s": 5.92,
+      "apply_from": 0,
+      "content": "再把两边的指纹放在一起看，\nremote-home 已经换成了新密钥，\nremote-fedora 用的还是\n原来那把。"
+    },
+    {
+      "idx": 65,
+      "clip_id": 100065,
+      "state": 1,
+      "duration_s": 5.92857142857143,
+      "footage_s": 12.067,
+      "apply_from": 0,
+      "content": "公司项目和个人项目要用不同的邮箱，\n也可以单独给公司的仓库配一个工作邮箱。"
+    },
+    {
+      "idx": 66,
+      "clip_id": 100066,
+      "state": 1,
+      "duration_s": 6.214285714285714,
+      "footage_s": 6.067,
+      "apply_from": 0,
+      "content": "这样就算我更新了全局邮箱，\n在这个仓库里提交，\nGit 依然会用工作邮箱。"
+    },
+    {
+      "idx": 67,
+      "clip_id": 100067,
+      "state": 1,
+      "duration_s": 6.153571428571429,
+      "footage_s": 26.066,
+      "apply_from": 0,
+      "content": "以后哪台开发机用不上了，\n还可以用 restore，\n把 Hobo 管的那部分配置\n恢复到部署前的状态。"
+    },
+    {
+      "idx": 68,
+      "clip_id": 100068,
+      "state": 1,
+      "duration_s": 3.2842857142857143,
+      "footage_s": 21.6,
+      "apply_from": 0,
+      "content": "除了 Git 配置，\n开发机上还有个网络问题要解决。"
+    },
+    {
+      "idx": 69,
+      "clip_id": 100069,
+      "state": 1,
+      "duration_s": 7.7857142857142865,
+      "footage_s": 17.893,
+      "apply_from": 0,
+      "content": "我用笔记本通过 SSH 连上开发机以后，\n跑在开发机上的 Codex 还得连到服务端。"
+    },
+    {
+      "idx": 70,
+      "clip_id": 100070,
+      "state": 1,
+      "duration_s": 3.2592857142857143,
+      "footage_s": 2.8,
+      "apply_from": 0,
+      "content": "比如我在开发机上要连 Codex，\n或者 Google。"
+    },
+    {
+      "idx": 71,
+      "clip_id": 100071,
+      "state": 1,
+      "duration_s": 3.043571428571429,
+      "footage_s": 10.417,
+      "apply_from": 0,
+      "content": "在我这边的网络环境下，\n就得走代理。"
+    },
+    {
+      "idx": 72,
+      "clip_id": 100072,
+      "state": 1,
+      "duration_s": 5.448571428571429,
+      "footage_s": 14.389,
+      "apply_from": 0,
+      "content": "我笔记本上已经配好了代理，\n正好 Hobo 还有个功能，\n叫代理转发。"
+    },
+    {
+      "idx": 73,
+      "clip_id": 100073,
+      "state": 1,
+      "duration_s": 3.8392857142857144,
+      "footage_s": 12.446,
+      "apply_from": 0,
+      "content": "打开转发以后，\nHobo 会在开发机上开一个端口。"
+    },
+    {
+      "idx": 74,
+      "clip_id": 100074,
+      "state": 1,
+      "duration_s": 3.2842857142857143,
+      "footage_s": 12.9796,
+      "apply_from": 0,
+      "content": "我把 Codex 的代理地址\n指向这个端口就行了。"
+    },
+    {
+      "idx": 75,
+      "clip_id": 100075,
+      "state": 1,
+      "duration_s": 3.043571428571429,
+      "footage_s": 9.92,
+      "apply_from": 0,
+      "content": "比如我在笔记本上给 Codex 发了条消息。"
+    },
+    {
+      "idx": 76,
+      "clip_id": 100076,
+      "state": 1,
+      "duration_s": 8.5,
+      "footage_s": 13.931,
+      "apply_from": 0,
+      "content": "开发机收到以后，\nCodex 发给服务端的请求，\n就会先通过 SSH 回到我的笔记本，\n再由笔记本上的代理发出去。"
+    },
+    {
+      "idx": 77,
+      "clip_id": 100077,
+      "state": 1,
+      "duration_s": 2.2471428571428573,
+      "footage_s": 15.849,
+      "apply_from": 0,
+      "content": "服务端的回复也会顺着这条路回来。"
+    },
+    {
+      "idx": 78,
+      "clip_id": 100078,
+      "state": 1,
+      "duration_s": 6.7857142857142865,
+      "footage_s": 7.975,
+      "apply_from": 0,
+      "content": "所以我在外面写代码，\n用 Codex、拉代码、签名的时候，\n都会让笔记本保持在线。"
+    },
+    {
+      "idx": 79,
+      "clip_id": 100079,
+      "state": 1,
+      "duration_s": 5.299285714285714,
+      "footage_s": 6.006,
+      "apply_from": 0,
+      "content": "等测试在开发机上独立跑起来，\n我就可以合上电脑，\n接着赶路了。"
+    },
+    {
+      "idx": 80,
+      "clip_id": 100080,
+      "state": 1,
+      "duration_s": 4.714285714285714,
+      "footage_s": 3.333,
+      "apply_from": 0,
+      "content": "公司的项目、自己的项目，\n还是各自在对应的开发机上跑。"
+    },
+    {
+      "idx": 81,
+      "clip_id": 100081,
+      "state": 1,
+      "duration_s": 2.645714285714286,
+      "footage_s": 3.571,
+      "apply_from": 0,
+      "content": "私钥就留在我随身带的笔记本里。"
+    },
+    {
+      "idx": 82,
+      "clip_id": 100082,
+      "state": 1,
+      "duration_s": 3.4992857142857146,
+      "footage_s": 3.28,
+      "apply_from": 0,
+      "content": "项目叫 Hobo，\nGitHub 地址我放在简介里了。"
+    },
+    {
+      "idx": 83,
+      "clip_id": 100083,
+      "state": 1,
+      "duration_s": 3.408571428571429,
+      "footage_s": 3.8,
+      "apply_from": 0,
+      "content": "感兴趣的话，\n可以找台自己的 Linux 开发机试一下。"
+    }
+  ],
+  "_digest": "f53d1fecec655c1024f671cb1f2efb08f085322ad02a0f13c0e4e027115273f2"
+}

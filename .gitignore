@@ -26,12 +26,14 @@ node_modules/
 !/.projects/*/文稿.md
 !/.projects/*/分镜.md
 !/.projects/*/资料.md
+!/.projects/*/投稿.md
 !/.projects/*/*/project.json
 !/.projects/*/*/materials.json
 !/.projects/*/*/clips.json
 !/.projects/*/*/文稿.md
 !/.projects/*/*/分镜.md
 !/.projects/*/*/资料.md
+!/.projects/*/*/投稿.md
 
 # Keep generated output private even if it has a record's filename.
 /.projects/**/.cache/

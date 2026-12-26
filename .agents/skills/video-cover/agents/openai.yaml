@@ -1,0 +1,4 @@
+interface:
+  display_name: "视频封面"
+  short_description: "制作一张兼容 16:9 和 4:3 居中裁切的视频封面并检查可读性"
+  default_prompt: "请用 $video-cover 为当前视频设计一张封面，检查 16:9 和 4:3 下的展示效果。"
