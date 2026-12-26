@@ -16,6 +16,8 @@ node_modules/
 !/.agents/skills/*/SKILL.md
 !/.agents/skills/scene-rendering/motion-canvas.md
 !/.agents/skills/*/agents/openai.yaml
+# Restore the complete upstream skill with tool-setup, including its license.
+/.agents/skills/cinetic-studio/
 !/.projects/tools/**/*.ts
 !/.projects/*/scenes/*.ts
 !/.projects/*/*/scenes/*.ts

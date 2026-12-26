@@ -19,6 +19,19 @@ description: 初始化或检查本视频仓库的工具环境。适用于换电�
 - 分镜组件、语法高亮、终端解析器、Motion Canvas、React 和 Remotion Player 随 pnpm 安装。保持 `remotion` 和 `@remotion/player` 的锁定版本一致。用 `pnpm check` 校验预览与编码入口能否打包到浏览器，不启动试片。
 - 正式出片需要本机 Chrome。若未使用默认安装位置，设置 `CHROME_PATH` 指向浏览器程序。核对本期中英文字体及 FFmpeg 的 H.264、AAC 支持。换字体后让已有画面缓存失效。
 
+## 恢复 Cinetic Studio
+
+完整初始化时将 [Cinetic Studio v3.0.0](https://github.com/Leonxlnx/cinetic/tree/ba59853731b5c1a8053fcdc979120f62921ce040/skills/cinetic-studio) 装在本仓库的 `.agents/skills/cinetic-studio/`。Git 忽略整个上游目录，换机后需恢复。已有完整安装时保留，缺文件时先核对本地改动，避免直接覆盖。
+
+在仓库根目录使用 Codex 自带的 `$skill-installer`。以下为 Windows PowerShell 示例，其他系统按实际 Codex 目录和 Python 3 命令调整。
+
+```powershell
+$codexRoot = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
+python "$codexRoot/skills/.system/skill-installer/scripts/install-skill-from-github.py" --repo Leonxlnx/cinetic --path skills/cinetic-studio --ref v3.0.0 --method git --dest .agents/skills
+```
+
+也可从上面固定版本复制整个技能目录。保留 `SKILL.md`、`LICENSE.txt`、`agents/`、`assets/`、`references/` 和 `scripts/`。仅使用动效指导和本地 TypeScript 渲染时，无需额外安装 Python 渲染依赖、旧版 Cinetic 或全局插件。初始化不跑样片。
+
 ## 初始化 asciinema 终端录制器
 
 完整初始化时主动检查并补齐录制器。仅导入已有 asciicast v2/v3 文件时，项目依赖已经足够。保留可用的 2.x 或 3.x。不要沿用其他电脑的 WSL 发行版名称、用户目录或处理器架构。
