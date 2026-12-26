@@ -74,6 +74,14 @@ cli.command('backup <path>')
   .description('在项目的 exports 中生成本地 ZIP 和校验文件')
   .action(path => backup(workspace, workspace.get(path)))
 
+cli.command('cast <path> <name>')
+  .description('从 .cache/recordings 核对并收录 asciinema 终端回放')
+  .option('--approve <sha256>', '收录已经检查过的回放校样')
+  .action(async (path, name, options) => {
+    const { importCast } = await import('./render/studio/cast.ts')
+    await importCast(workspace, workspace.get(path), name, options.approve)
+  })
+
 cli.enablePositionalOptions()
 for (const [action, description] of Object.entries({ render: '渲染分镜', assemble: '合成本地视频', cover: '生成封面' })) {
   cli.command(`${action} <path> [args...]`)

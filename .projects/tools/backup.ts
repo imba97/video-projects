@@ -43,6 +43,7 @@ export function backupFiles(workspace: Workspace, entry: Entry) {
     ...Array.from(materials.local.keys(), path => `${project}/${path}`),
     ...select(root, record, /^(?:(?:资料|文稿|分镜|投稿)\.md|(?:project|clips|materials)\.json)$/),
     ...select(root, `${record}/scenes`, /\.ts$/, true),
+    ...select(root, `${record}/previews/terminal`, /^(?!timeline\.json$)[\w-]+\.json$/),
     ...select(root, `${record}/previews`, /(?:\.(?:mp4|mov|m4a|mp3|wav|flac|srt|ass|vtt|png|jpg|webp)|^timeline\.(?:json|csv))$/i, true),
   ]
   if (entry.path.includes('/'))
