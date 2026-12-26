@@ -1,3 +1,5 @@
+export type { Draw, Frame } from '../studio/frame.ts'
+export type { Film, Scene } from '../studio/timeline.ts'
 export { annotation, connection, device, group, label, panel, subtitle, theme, transition } from './graphics.ts'
 export type { Canvas, Point, Rect, Theme } from './graphics.ts'
 export { browser, codeBlock, highlight, terminal } from './windows.ts'

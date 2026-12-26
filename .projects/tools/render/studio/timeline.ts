@@ -1,4 +1,5 @@
 import { strict as assert } from 'node:assert'
+import { profiles } from './profiles.ts'
 
 export interface Cue {
   number: number
@@ -14,12 +15,14 @@ export interface Anchor {
   offset?: number
 }
 
+type Data = string | number | boolean | null | Data[] | { [key: string]: Data }
+
 export interface Scene {
   id: string
   entry: string
   start: number | Anchor
   actions?: Record<string, number | Anchor>
-  props?: Record<string, unknown>
+  props?: Record<string, Data>
   assets?: Record<string, string>
   terminal?: { name: string, at?: number | Anchor, speed?: number }
 }
@@ -50,10 +53,7 @@ export interface Segment {
   screens: Screen[]
 }
 
-export const profiles = {
-  draft: { width: 1280, height: 720, fps: 15 },
-  final: { width: 1920, height: 1080, fps: 30 },
-}
+export { profiles }
 export type Profile = keyof typeof profiles
 
 function seconds(value: string) {
@@ -95,7 +95,7 @@ export function compileTimeline(film: Film, cues: Cue[], duration: number, profi
   assert(Number.isFinite(duration) && duration > 0 && cues.length > 0 && cues.at(-1)!.end <= duration + 1 / fps, '请核对配音和字幕时长')
   assert(scenes.length && new Set(scenes.map(s => s.id)).size === scenes.length, '镜号为空或重复')
   const boundaries = scenes.map(s => Math.round(resolveTime(s.start, cues) * fps))
-  assert(boundaries[0] === 0, '第一镜从 0 秒开始')
+  assert(resolveTime(scenes[0].start, cues) === 0, '第一镜从 0 秒开始')
   boundaries.push(Math.round(duration * fps))
   return scenes.map((s, i) => {
     assert(/^[\w-]+$/.test(s.id) && /^[\w-]+\.ts$/.test(s.entry), '镜号或分镜入口不合法')
@@ -107,7 +107,10 @@ export function compileTimeline(film: Film, cues: Cue[], duration: number, profi
     // 数字动作时间相对镜头，文字锚点相对整条配音。只在帧边界舍入一次。
     const local = (at: number | Anchor) => {
       const seconds = resolveTime(at, cues, start) - start
-      assert(Number.isFinite(seconds) && seconds >= -0.5 / fps - 1e-8 && seconds < frames / fps, `动作超出镜头：${s.id}`)
+      const minimum = typeof at === 'number'
+        ? 0
+        : -0.5 / fps - 1e-8
+      assert(Number.isFinite(seconds) && seconds >= minimum && seconds <= (frames - 1) / fps + 1e-8, `动作超出可见帧：${s.id}`)
       return Math.max(0, seconds)
     }
     const actions = Object.fromEntries(Object.entries(s.actions ?? {}).map(([key, at]) => [
@@ -119,9 +122,13 @@ export function compileTimeline(film: Film, cues: Cue[], duration: number, profi
       const { name, at = 0, speed = 1 } = s.terminal
       const offset = local(at)
       assert(Number.isFinite(speed) && speed > 0 && recordings[name]?.length, `缺少回放或倍速无效：${name}`)
-      for (const screen of recordings[name])
+      for (const screen of recordings[name]) {
+        assert(Number.isFinite(screen.at) && screen.at >= 0 && Array.isArray(screen.lines)
+          && screen.lines.every(line => typeof line === 'string'), `无效的终端画面：${name}`)
+        assert((screens.at(-1)?.at ?? -1) <= offset + screen.at / speed, `终端回放时间倒序：${name}`)
         screens.push({ ...screen, at: offset + screen.at / speed })
-      assert(screens.at(-1)!.at < frames / fps, `终端回放超出镜尾，请调整截取范围或倍速：${s.id}`)
+      }
+      assert(screens.at(-1)!.at <= (frames - 1) / fps + 1e-8, `终端回放超出镜尾，请调整截取范围或倍速：${s.id}`)
     }
     return {
       id: s.id,

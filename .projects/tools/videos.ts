@@ -83,13 +83,27 @@ cli.command('cast <path> <name>')
   })
 
 cli.enablePositionalOptions()
-for (const [action, description] of Object.entries({ render: '渲染分镜', assemble: '合成本地视频', cover: '生成封面' })) {
+const actions = {
+  timeline: '核对字幕锚点和镜头帧数',
+  preview: '生成离线交互预览',
+  render: '渲染分镜',
+  assemble: '合成本地视频',
+  cover: '生成封面',
+}
+for (const [action, description] of Object.entries(actions)) {
   cli.command(`${action} <path> [args...]`)
     .description(description)
     .passThroughOptions()
     .action(async (path, args: string[]) => {
       const entry = workspace.get(path)
       workspace.memory(entry)
+      const enabled = existsSync(workspace.record(entry, 'scenes/studio.ts'))
+      if (action !== 'cover' && enabled) {
+        const { studio } = await import('./render/studio/commands.ts')
+        return studio(action, workspace, entry, args)
+      }
+      if (['timeline', 'preview'].includes(action))
+        throw new Error(`${entry.name} 尚未启用新框架，详见 .projects/README.md 的 scenes/studio.ts 约定`)
       let script = workspace.record(entry, `scenes/${action}.ts`)
       if (action === 'render' && !existsSync(script))
         script = workspace.record(entry, 'scenes/index.ts')

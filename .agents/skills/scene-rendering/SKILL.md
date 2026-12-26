@@ -33,6 +33,10 @@ description: 用 TypeScript、Sharp 和 FFmpeg 在本地制作或修改分镜画
 
 ## 本地复现与验收
 
+- 先检查项目是否有 `scenes/studio.ts`。新框架按[分镜说明](../../../.projects/README.md#本地分镜框架)使用 `Draw` 和公共组件，按帧计算状态，确保可以任意跳转。视觉按选题重新设计。原生 Motion Canvas 项目沿用已有入口。
+- 有终端演示时优先使用可核验的隔离实测。支持 `pnpm videos cast <项目路径> <录制名>` 导入，检查每次屏幕变化，防止部分输入、路径和历史输出泄露。先确认校样再引用。未经处理的录制放在项目缓存中。
+- 新框架下可用 `--shot 镜号` 单独重绘。临时草稿显式加 `--draft`，确认片以正式档位合成后重新检查文字和节奏。禁止用低清草稿替代成片。
+
 - 手写脚本用 TypeScript 和 esno。通用横屏合成可复用 `.projects/tools/render/video.ts` 的 `renderLandscape`。输入为 1920 × 1080 的 SVG 图层、可选录屏和实际秒数，输出为 30 fps 无声 H.264。其他画幅先按项目重排构图。
 - 画面源代码放 `.projects/<项目相对路径>/scenes/`，素材从 `projects/<项目相对路径>/` 或已确认的公共来源读取。中间文件写入同项目记录下的 `.cache/`，审片用 `previews/`。只保留可复现的输入和实现，避免代码依赖上次运行生成的私有快照。
 - Flash Debug 用 `pnpm videos render flash-debug 18` 重绘单镜，或用 `pnpm videos render flash-debug 7 18` 重绘多镜。时间转换和本期颜色由项目源码负责。其他项目只复用适用的组件。

@@ -32,12 +32,82 @@ Git 不会恢复媒体文件。花生的素材库、编辑时的上传和 Flow �
 
 | 命令 | 作用 |
 | --- | --- |
-| `pnpm videos render <项目路径> [参数]` | 执行 `scenes/render.ts`，兼容已有的 `scenes/index.ts` |
-| `pnpm videos assemble <项目路径>` | 执行 `scenes/assemble.ts` 合成本地预览 |
+| `pnpm videos render <项目路径> [参数]` | 已有项目执行 `scenes/render.ts` 或 `scenes/index.ts`，启用框架后按镜缓存 |
+| `pnpm videos assemble <项目路径>` | 已有项目执行 `scenes/assemble.ts`，启用框架后先补齐缺失和变更的镜头再合成 |
 | `pnpm videos cover <项目路径>` | 执行 `scenes/cover.ts` 生成封面 |
 | `pnpm videos backup <项目路径>` | 将 ZIP 和对应的 .sha256 写入该项目的 `exports/`，由本人上传飞牛 NAS |
 
 备份使用 Windows 自带的 tar.exe，其他平台需要 bsdtar。打包本机项目素材、项目及所属系列记忆、创作文档与记录、源码和依赖清单、预览目录里的常用媒体和时间轴。排除缓存、历史备份和其他项目。仅在花生的素材保留引用。解压到新目录后，先阅读 RESTORE.md，按 SHA256SUMS.txt 校验。根索引是单项目快照，避免覆盖工作区总索引。
+
+## 本地分镜框架
+
+在已登记项目的 `.projects/<项目路径>/scenes/` 新建 `studio.ts` 即可启用。配置会接管该项目的 timeline、preview、render 和 assemble，保留独立封面入口。旧项目无需迁移。首次使用先验证一个短段落的画面、音色、字幕位置和转场，再按实际结果决定是否扩大范围。
+
+### 按字幕编排
+
+将完整配音和 UTF-8 SRT 放在项目记录的 `previews/voice/`。配置中的语音和字幕路径相对此处，图片相对 `projects/<项目路径>/`。示例的导入路径适用于独立项目，系列中的单集再向上一级。
+
+```ts
+// scenes/studio.ts
+import type { Film } from '../../tools/render/components/index.ts'
+
+export default {
+  voice: 'voice.m4a',
+  subtitles: 'voice.srt',
+  scenes: [
+    { id: 'intro', entry: 'link.ts', start: 0, actions: { send: 0.3 } },
+    {
+      id: 'connect', entry: 'link.ts', start: { cue: '建立连接' },
+      actions: { send: { cue: '发出请求', offset: -0.15 } },
+    },
+  ],
+} satisfies Film
+```
+
+`start` 为整片秒数或字幕锚点，首镜从 0 开始。镜尾取下一镜入点，片尾取音轨时长。动作的数字时间相对本镜起点。锚点以整条字幕为单位，支持编号、关键词、重复时的 `occurrence`（从 1 开始）、`edge: 'end'` 和秒数偏移。更新配音和字幕后重新核对锚点及实际发音。镜号用英文字母、数字、下划线或连字符。
+
+```ts
+// scenes/link.ts
+import type { Draw } from '../../tools/render/components/index.ts'
+import { connection, device, label, theme } from '../../tools/render/components/index.ts'
+
+const draw: Draw = (c, state) => {
+  const p = (state.time - state.actions.send) / 1.2
+  if (p >= 0)
+    connection(c, { x: 620, y: 490 }, { x: 1300, y: 490 }, p)
+  device(c, { x: 150, y: 280, w: 470, h: 480 }, 'laptop', () => {
+    label(c, '本机', { x: 385, y: 490 }, theme.paper, 56)
+  })
+  device(c, { x: 1300, y: 280, w: 420, h: 420 }, 'server', () => {})
+}
+export default draw
+```
+
+画面入口使用同步的 Canvas 2D 函数。画布始终按 1920 × 1080 排版，下方留约 200 像素给自动绘制的字幕。使用 `state.time`、`progress`、`actions` 驱动动画，避免用系统时间或依赖上一帧状态。可复用 Motion Canvas 的缓动函数。已有 `makeScene2D` 项目仍用原渲染入口。
+
+- 公共组件见 [components](tools/render/components/index.ts)。提供终端、代码高亮、浏览器、设备、连接、标注、字幕、淡入和擦除。代码通过 `highlight(source, language)` 预先分词，逐帧调用 `codeBlock`。高亮行号从 1 开始。通过主题参数适配当期视觉。
+- 每镜可用 `props` 传入 JSON 数据。配置 `assets: { logo: '图片/logo.png' }` 后从 `state.images.logo` 读取已解码图片。支持 PNG、JPG 和 WebP。不可提交图片或把本机私有路径写死到源码。
+
+### 审看与渲染
+
+| 命令 | 结果 |
+| --- | --- |
+| `pnpm videos timeline <项目路径>` | 检查时间、素材、字幕和镜头入口，输出帧表 |
+| `pnpm videos preview <项目路径>` | 在本地缓存生成包含声音和画面的离线 HTML。打开后可播放、暂停、逐帧或跳到指定镜头。修改代码后重新生成并刷新 |
+| `pnpm videos render <项目路径> --shot intro,connect` | 只编码指定镜头，省略选镜参数时处理全部 |
+| `pnpm videos assemble <项目路径>` | 校验缓存，补绘缺失部分，直接拼接 H.264 画面，整条音轨编码一次，完整解码检查后写入 `previews/local/` |
+
+默认 1080p、30 fps，正式画面通过 PNG 二进制帧送入 FFmpeg。上述命令加 `--draft` 可使用 720p、15 fps，草稿及其合成只进入 `.cache/studio/draft/`。正式镜头缓存位于 `.cache/studio/final/`。离线预览内含私人音频与画面，只在本机审看。
+
+按每镜打包结果、绘制引擎、展开后的镜内数据与素材、编码配置和档位判断是否复用，再核对文件哈希。替换音轨时重新合成，只有影响画面的改动需要重绘。更换字体或浏览器版本后调整 `studio.ts` 中的 `revision`，或给 render、assemble 加 `--force`。解码成功后仍须人工审片。
+
+### asciinema 终端回放
+
+1. 在隔离的 Linux 或 WSL 终端用 `asciinema rec demo.cast` 录制。使用测试身份和示例仓库。将文件放到项目记录下的 `.cache/recordings/demo.cast`。已有 asciicast v2/v3 文件可直接导入。
+2. 可在同目录放 `demo.edit.json`，例如 `{"from":2,"to":18,"idle":1.5,"mask":["示例用户名"]}`。时间单位为秒，按原始时间先截取再压缩等待。只保留屏幕文本，支持 ANSI 光标移动和覆盖，颜色统一由组件决定。
+3. 运行 `pnpm videos cast <项目路径> demo`，检查本机 `demo.review.json` 中的每个状态。输入事件和录制头会丢弃，输出仍可能含有输入回显、尚未打完的敏感词和被换行拆开的路径。替换词只能处理完整匹配，发现问题先重新处理或重录。
+4. 核对后再次运行相同命令并加 `--approve <校样哈希>`。只有这份已确认的回放数据进入 `previews/terminal/demo.json` 和本地 ZIP。原始录制、脱敏词和校样均不进入 Git 或 ZIP。
+5. 在镜头配置中增加 `terminal: { name: 'demo', at: 0.5, speed: 1.2 }`，`at` 可用字幕锚点。将 `state.lines` 交给 `terminal` 组件，标题标明实测环境和回放节选。为结果保留阅读时间。
 
 ## 常用操作
 

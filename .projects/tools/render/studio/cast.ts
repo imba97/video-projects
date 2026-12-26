@@ -42,7 +42,8 @@ export async function decodeCast(source: string, edit: Edit = {}): Promise<Scree
         line = line.replaceAll(word, '•••')
       return line
     })
-    while (lines.length && !lines.at(-1)) lines.pop()
+    while (lines.length && !lines.at(-1))
+      lines.pop()
     const text = lines.join('\n')
     if (text === previous)
       return

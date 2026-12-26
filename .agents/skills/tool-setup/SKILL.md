@@ -14,6 +14,12 @@ description: 初始化或检查本视频仓库的工具环境。适用于换电�
 3. 运行 `ffmpeg -version` 和 `ffprobe -version`。两者齐全时保留现有安装。如果命令找不到，先查安装位置和 PATH。缺少时用设备现有包管理器安装包含两者的 FFmpeg 套件。Windows 可先用 `winget show --id Gyan.FFmpeg -e` 核实，再用 `winget install --id Gyan.FFmpeg -e` 安装。macOS 可用 `brew install ffmpeg`，Linux 可用发行版的 ffmpeg 包。刷新当前进程 PATH 并复查，保留其他路径。
 4. 查找 `hs --version`，也检查 `HS_HOME` 或用户目录下的 `.hs/bin`。Windows 文件名为 `hs.exe`。如果已有安装可直接用完整路径。缺少时使用[花生官方 CLI 安装方式](https://github.com/huasheng-labs/huasheng-cli)，例如 `npm install -g @huasheng-labs/hs`。不从其他设备复制凭据。
 
+## 本地分镜工具
+
+- 分镜组件、语法高亮、终端解析器、Motion Canvas、React 和 Remotion Player 随 pnpm 安装。保持 `remotion` 和 `@remotion/player` 的锁定版本一致。用 `pnpm check` 校验预览与编码入口能否打包到浏览器，不启动试片。
+- 正式出片需要本机 Chrome。若未使用默认安装位置，设置 `CHROME_PATH` 指向浏览器程序。核对本期中英文字体及 FFmpeg 的 H.264、AAC 支持。换字体后让已有画面缓存失效。
+- 导入 asciicast v2/v3 文件只需项目依赖。要现场录制时，在实际录制所用的 Linux 或 WSL 发行版检查 `asciinema --version`。缺失时用该系统的软件包管理器安装 asciinema，无须关联云端账号。只在本地保存录制。详见[终端回放](../../../.projects/README.md#asciinema-终端回放)。
+
 ## 验收
 
 - 运行 `pnpm tools:check` 验证本机程序、Sharp 原生模块、视频编码和探测。再运行 `pnpm check` 检查类型、ESLint 及隔离测试。只修复失败项并重测。
