@@ -15,6 +15,7 @@ node_modules/
 !/.projects/README.md
 !/.projects/library/index.json
 !/.agents/skills/*/SKILL.md
+!/.agents/skills/scene-rendering/motion-canvas.md
 !/.agents/skills/*/agents/openai.yaml
 !/.projects/tools/**/*.ts
 !/.projects/*/scenes/*.ts
