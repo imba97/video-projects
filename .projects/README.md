@@ -103,6 +103,8 @@ export default draw
 
 ### asciinema 终端回放
 
+换机后运行[工具初始化](../.agents/skills/tool-setup/SKILL.md)即可配置录制器。用 `pnpm tools:check` 检查安装。Windows 下检查默认 WSL 发行版，也可在 PowerShell 中设置 `$env:VIDEOS_WSL_DISTRO = '发行版名称'` 指定其他录制环境。Linux 和 macOS 直接检查本机。仅导入已有录制时无需安装录制器。
+
 1. 在隔离的 Linux 或 WSL 终端用 `asciinema rec demo.cast` 录制。使用测试身份和示例仓库。将文件放到项目记录下的 `.cache/recordings/demo.cast`。已有 asciicast v2/v3 文件可直接导入。
 2. 可在同目录放 `demo.edit.json`，例如 `{"from":2,"to":18,"idle":1.5,"mask":["示例用户名"]}`。时间单位为秒，按原始时间先截取再压缩等待。只保留屏幕文本，支持 ANSI 光标移动和覆盖，颜色统一由组件决定。
 3. 运行 `pnpm videos cast <项目路径> demo`，检查本机 `demo.review.json` 中的每个状态。输入事件和录制头会丢弃，输出仍可能含有输入回显、尚未打完的敏感词和被换行拆开的路径。替换词只能处理完整匹配，发现问题先重新处理或重录。

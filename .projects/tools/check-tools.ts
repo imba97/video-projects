@@ -13,6 +13,35 @@ function run(command: string, args: string[], input?: Buffer) {
   })
 }
 
+function recorderVersion() {
+  const windows = process.platform === 'win32'
+  const distro = process.env.VIDEOS_WSL_DISTRO?.trim()
+  const target = windows
+    ? `WSL / ${distro || '默认发行版'}`
+    : process.platform
+  const command = windows ? 'wsl.exe' : 'asciinema'
+  const prefix = windows
+    ? [
+        ...(distro
+          ? ['--distribution', distro]
+          : []),
+        '--exec',
+        'asciinema',
+      ]
+    : []
+  let version: string
+  try {
+    version = run(command, [...prefix, '--version']).toString().trim()
+    run(command, [...prefix, 'rec', '--help'])
+  }
+  catch {
+    throw new Error(`${target} 无法运行 asciinema，请用 $tool-setup 检查录制环境。已有 .cast 文件仍可导入。`)
+  }
+  if (!/\basciinema\s+v?[23]\./i.test(version))
+    throw new Error(`${target} 未识别的录制器版本 ${version}，请核对 asciicast v2/v3 支持`)
+  return `${version}  (${target})`
+}
+
 async function check(name: string, operation: () => string | Promise<string>) {
   try {
     console.log(`✓ ${name}  ${await operation()}`)
@@ -32,6 +61,7 @@ async function main() {
     return process.version
   })
   await check('Git', () => run('git', ['--version']).toString().trim())
+  await check('终端录制', recorderVersion)
   await check('Sharp', async () => {
     const { default: sharp } = await import('sharp')
     const png = await sharp(Buffer.alloc(12), {

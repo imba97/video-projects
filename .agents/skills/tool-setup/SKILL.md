@@ -1,6 +1,6 @@
 ---
 name: tool-setup
-description: 初始化或检查本视频仓库的工具环境。适用于换电脑、刚克隆仓库、恢复依赖或排查 Node.js、pnpm、esno、Sharp、FFmpeg、FFprobe 和花生 CLI 不可用的问题。用户说“工具初始化”或“同步开发工具”时使用。
+description: 初始化或检查本视频仓库的工具环境。适用于换电脑、克隆后恢复依赖、安装 asciinema 终端录制器或排查 Windows WSL、Linux、macOS 下的 Node.js、pnpm、esno、Sharp、FFmpeg、FFprobe、Chrome 和花生 CLI。用户说“工具初始化”或“同步开发工具”时使用。
 ---
 
 # 工具初始化
@@ -18,11 +18,29 @@ description: 初始化或检查本视频仓库的工具环境。适用于换电�
 
 - 分镜组件、语法高亮、终端解析器、Motion Canvas、React 和 Remotion Player 随 pnpm 安装。保持 `remotion` 和 `@remotion/player` 的锁定版本一致。用 `pnpm check` 校验预览与编码入口能否打包到浏览器，不启动试片。
 - 正式出片需要本机 Chrome。若未使用默认安装位置，设置 `CHROME_PATH` 指向浏览器程序。核对本期中英文字体及 FFmpeg 的 H.264、AAC 支持。换字体后让已有画面缓存失效。
-- 导入 asciicast v2/v3 文件只需项目依赖。要现场录制时，在实际录制所用的 Linux 或 WSL 发行版检查 `asciinema --version`。缺失时用该系统的软件包管理器安装 asciinema，无须关联云端账号。只在本地保存录制。详见[终端回放](../../../.projects/README.md#asciinema-终端回放)。
+
+## 初始化 asciinema 终端录制器
+
+完整初始化时主动检查并补齐录制器。仅导入已有 asciicast v2/v3 文件时，项目依赖已经足够。保留可用的 2.x 或 3.x。不要沿用其他电脑的 WSL 发行版名称、用户目录或处理器架构。
+
+1. **选择录制环境**。Windows 从 PowerShell 运行 `wsl.exe --list --verbose`。优先选择用户指定的开发发行版，其次用可用的默认 Linux 发行版。不要把工具装入 Docker 等应用的内部发行版。非默认发行版在当前会话设置 `$env:VIDEOS_WSL_DISTRO = '实际名称'`，后续 WSL 命令在 `--exec` 前加 `--distribution $env:VIDEOS_WSL_DISTRO`。不改系统默认发行版。如果未启用 WSL 或没有合适的发行版，先完成其余工具初始化，说明缺项和可能需要的重启。Linux 和 macOS 直接在当前系统检查。
+2. **检查已有版本**。运行 `asciinema --version` 和 `asciinema rec --help`。Windows 运行 `wsl.exe --exec asciinema --version` 和 `wsl.exe --exec asciinema rec --help`。若命令找不到，先查实际安装位置和非交互 PATH，确认没有重复安装。
+3. **安装缺失项**。下面的命令在目标 Linux、WSL 或 macOS 终端内执行。根据 `uname -s`、`uname -m` 和系统包管理器选用一种方案。优先使用现有受信软件源，管理员权限只用于安装。已是 root 时省略 sudo。
+
+| 环境 | 命令 |
+| --- | --- |
+| Ubuntu、Debian 或对应 WSL | `sudo apt-get update` 后执行 `sudo apt-get install -y --no-install-recommends asciinema` |
+| Fedora | `sudo dnf install -y asciinema` |
+| Arch Linux | `sudo pacman -S --needed asciinema` |
+| macOS 已有 Homebrew | `brew install asciinema` |
+
+精简系统或需要与当前工作区相同的 v3 时，可从[官方发行页](https://github.com/asciinema/asciinema/releases)选择对应架构的独立程序。下载到临时文件，核对该版本该文件的 SHA-256，校验通过后再以 0755 权限安装到 PATH 中。避免覆盖已有程序。Linux x86_64 已验证的组合为 [v3.2.1](https://github.com/asciinema/asciinema/releases/tag/v3.2.1) 的 `asciinema-x86_64-unknown-linux-musl`，SHA-256 为 `bec9781bc8f297a9d3d74ff60205599507f2abba1183578b8b2f22be4c999214`。其他架构、版本和文件必须单独核对。可用 `install -m 0755 <已校验的文件> /usr/local/bin/asciinema` 安装。详见[官方安装说明](https://docs.asciinema.org/manual/cli/installation/)。
+
+4. **验证**。从仓库所在终端重跑第 2 步和 `pnpm tools:check`。检查版本和录制帮助即可，不在初始化过程中开始录制、启用按键采集、关联账号或上传。需要实际录制时参考[终端回放](../../../.projects/README.md#asciinema-终端回放)。
 
 ## 验收
 
-- 运行 `pnpm tools:check` 验证本机程序、Sharp 原生模块、视频编码和探测。再运行 `pnpm check` 检查类型、ESLint 及隔离测试。只修复失败项并重测。
+- 运行 `pnpm tools:check` 验证本机程序、asciinema、Sharp 原生模块、视频编码和探测。再运行 `pnpm check` 检查类型、ESLint 及隔离测试。只修复失败项并重测。
 - 用户需要接入花生时执行 `pnpm tools:check --cloud`。若未登录，用 `hs auth login` 让用户在本机浏览器完成授权，再复查。不要把密码、Cookie、授权回调或令牌写入聊天或仓库。
 - 用 `pnpm videos library` 离线查看仓库中的公共分类。需要核对账号时只读运行 `pnpm videos status`，比对文件夹 ID。发现不匹配先说明情况，避免在其他账号重复建库。环境初始化不执行素材同步、上传、项目创建、生成、投稿或 Git 推送。
 - 汇报工具版本、验证结果及仍需用户操作的事项。仅登录或网络不可用时，先完成可离线验证的部分，区分本机环境与账号连接状态。
