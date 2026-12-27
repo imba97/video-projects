@@ -35,10 +35,10 @@ Git 不会恢复媒体文件。花生的素材库、编辑时的上传和 Flow �
 | `pnpm videos render <项目路径> [参数]` | 已有项目执行 `scenes/render.ts` 或 `scenes/index.ts`，启用框架后按镜缓存 |
 | `pnpm videos assemble <项目路径>` | 已有项目执行 `scenes/assemble.ts`，启用框架后先补齐缺失和变更的镜头再合成 |
 | `pnpm videos cover <项目路径>` | 执行 `scenes/cover.ts` 生成封面 |
-| `pnpm videos versions <项目路径> [文件名] [--mark reviewed或final]` | 列出本地版本。人工审片后标记 reviewed，选定同一份已审文件后再标记 final |
+| `pnpm videos versions <项目路径> [文件名] [--mark 状态]` | 列出本地版本。人工审片后标记 reviewed，选定同一份已审文件后再标记 final |
 | `pnpm videos backup <项目路径>` | 将 ZIP 和对应的 .sha256 写入该项目的 `exports/`，由本人上传飞牛 NAS |
 
-文件名相对 `previews/local/`，例如 `pnpm videos versions hobo hobo-full-v1.mp4 --mark reviewed`。标记保存在同目录的 versions.json，随备份归档。文件内容变化后旧标记失效，定稿不会自动发布。新合成使用独立文件名。
+旧项目不会自动补写历史审片状态，未标记时应查本期记忆。文件名相对 `previews/local/`，例如 `pnpm videos versions hobo hobo-full-v1.mp4 --mark reviewed`。标记保存在同目录的 versions.json，随备份归档。文件内容变化后旧标记失效，定稿不会自动发布。新合成使用独立文件名。
 
 扫描与同步先准备整批记录，遇到冲突中止，写入报错时逆序回滚。可重建缓存不参与回滚。避免同时写入或强制退出进程。
 
@@ -88,6 +88,8 @@ const draw: Draw = (c, state) => {
 export default draw
 ```
 
+新框架合成时同时生成同名 `-review.jpg`。默认每镜取中间帧。可在 `studio.ts` 的整片配置里加 `review: { intro: ['send'] }`，改取该镜头的指定动作帧。多个动作按时间排序，同一帧只保留一次，其他镜头仍取中间帧。Hobo 沿用已有的人工选点，复用同一套总览输出逻辑。
+
 画面入口使用同步的 Canvas 2D 函数。画布始终按 1920 × 1080 排版，下方留约 200 像素给自动绘制的字幕。使用 `state.time`、`progress`、`actions` 驱动动画，避免用系统时间或依赖上一帧状态。可复用 Motion Canvas 的缓动函数。已有 `makeScene2D` 项目仍用原渲染入口。
 
 - 公共组件见 [components](tools/render/components/index.ts)。提供终端、代码高亮、浏览器、设备、连接、标注、字幕、淡入和擦除。代码通过 `highlight(source, language)` 预先分词，逐帧调用 `codeBlock`。高亮行号从 1 开始。通过主题参数适配当期视觉。
@@ -119,6 +121,8 @@ export default draw
 5. 在镜头配置中增加 `terminal: { name: 'demo', at: 0.5, speed: 1.2 }`，`at` 可用字幕锚点。将 `state.lines` 交给 `terminal` 组件，标题标明实测环境和回放节选。为结果保留阅读时间。
 
 ## 常用操作
+
+需要实测预览和编码时，运行 `pnpm exec esno .projects/tools/tests/render-smoke.ts`。该测试在临时目录中使用合成素材，验证单镜加载、预览跳转、并发、串行复用、合成及分镜总览，不使用花生或 Cinetic。`pnpm tools:check` 会校验本地 Cinetic Studio 固定版本的文件完整性。
 
 换设备后可在本仓库调用 [工具初始化](../.agents/skills/tool-setup/SKILL.md)（`$tool-setup`）。用 `pnpm tools:check` 验证本机工具，加 `--cloud` 核对花生登录状态。
 

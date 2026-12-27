@@ -30,7 +30,7 @@ $codexRoot = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.c
 python "$codexRoot/skills/.system/skill-installer/scripts/install-skill-from-github.py" --repo Leonxlnx/cinetic --path skills/cinetic-studio --ref v3.0.0 --method git --dest .agents/skills
 ```
 
-也可从上面固定版本复制整个技能目录。保留 `SKILL.md`、`LICENSE.txt`、`agents/`、`assets/`、`references/` 和 `scripts/`。仅使用动效指导和本地 TypeScript 渲染时，无需额外安装 Python 渲染依赖、旧版 Cinetic 或全局插件。初始化不跑样片。
+也可从上面固定版本复制整个技能目录。保留 `SKILL.md`、`LICENSE.txt`、`agents/`、`assets/`、`references/` 和 `scripts/`。仅使用动效指导和本地 TypeScript 渲染时，无需额外安装 Python 渲染依赖、旧版 Cinetic 或全局插件。初始化不跑样片。`pnpm tools:check` 对固定版本的 25 个文件做换行归一化与整体摘要核对，不执行上游代码。升级时一起核对发布来源、文件列表、版本和 `.projects/tools/cinetic.ts` 中的摘要。
 
 ## 初始化 asciinema 终端录制器
 

@@ -73,5 +73,7 @@ it('临时项目单镜加载、预览跳转、并发出片与串行复用', asyn
   }
   const files = await render(plan, { jobs: '2' })
   assert.deepEqual(await render(single, { jobs: '1', shot: 'a' }), files.slice(0, 1))
-  assemble(plan, files, path('previews/local'))
+  const movie = assemble(plan, files, path('previews/local'))
+  const sheet = await sharp(movie.replace(/\.mp4$/, '-review.jpg')).metadata()
+  assert.equal(sheet.width, 920)
 })

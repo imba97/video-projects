@@ -58,7 +58,7 @@ export function versions(workspace: Workspace, entry: Entry, file?: string, mark
       ? '缺失'
       : valid
         ? '已审'
-        : history.length ? '内容已变' : '未审'
+        : history.length ? '内容已变' : '未标记'
     return {
       name,
       state,

@@ -1,12 +1,10 @@
+import type { Cue } from '../captions.ts'
 import { strict as assert } from 'node:assert'
+
 import { profiles } from './profiles.ts'
 
-export interface Cue {
-  number: number
-  start: number
-  end: number
-  text: string
-}
+export type { Cue } from '../captions.ts'
+export { parseSrt } from '../captions.ts'
 
 export interface Anchor {
   cue: number | string
@@ -33,6 +31,8 @@ export interface Film {
   scenes: Scene[]
   // 同一台设备改变系统字体或外部绘画环境后，可手动设置此版本。
   revision?: string
+  // 审片总览指定动作名，缺省时每镜取中间帧。
+  review?: Record<string, string[]>
 }
 
 export interface Screen {
@@ -55,26 +55,6 @@ export interface Segment {
 
 export { profiles }
 export type Profile = keyof typeof profiles
-
-function seconds(value: string) {
-  assert(/^\d{2,}:[0-5]\d:[0-5]\d[,.]\d{3}$/.test(value), '字幕时间格式错误')
-  const [h, m, s] = value.replace(',', '.').split(':').map(Number)
-  return h * 3600 + m * 60 + s
-}
-
-export function parseSrt(source: string): Cue[] {
-  let previous = 0
-  return source.trim().replaceAll('\r', '').split(/\n[ \t]*\n+/).map((block, i) => {
-    const [id, range, ...body] = block.split('\n')
-    const bounds = range?.trim().split(/\s*-->\s*/)
-    assert(Number(id) === i + 1 && bounds?.length === 2, '请检查字幕编号或时间区间')
-    const [start, end] = bounds.map(seconds)
-    const text = body.join('\n').trim()
-    assert(text && end > start && start >= previous - 0.0001, `字幕为空、重叠或时长无效，请检查第 ${id} 条`)
-    previous = end
-    return { number: i + 1, start, end, text }
-  })
-}
 
 function resolveTime(at: number | Anchor, cues: Cue[], origin = 0) {
   if (typeof at === 'number')

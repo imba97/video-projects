@@ -1,15 +1,17 @@
 import type { Entry, Workspace } from '../../workspace.ts'
 import type { Film, Profile, Screen, Segment } from './timeline.ts'
 import { strict as assert } from 'node:assert'
-import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 import { readJson, readText, safePath } from '../../files.ts'
+import { voiceSeconds } from '../media.ts'
 import { recordingName } from './cast.ts'
 import { compileTimeline, parseSrt, profiles } from './timeline.ts'
+
+export { voiceSeconds } from '../media.ts'
 
 export interface Plan {
   profile: Profile
@@ -19,6 +21,7 @@ export interface Plan {
   scripts: Map<string, string>
   images: Record<string, string>
   revision: string
+  review?: Film['review']
 }
 
 export function checkedFile(folder: string, path: string) {
@@ -89,24 +92,6 @@ function dataUrl(path: string) {
   return `data:image/${type};base64,${readFileSync(path).toString('base64')}`
 }
 
-export function voiceSeconds(voice: string) {
-  const info = execFileSync('ffprobe', [
-    '-v',
-    'error',
-    '-select_streams',
-    'a:0',
-    '-show_entries',
-    'stream=duration:format=duration',
-    '-of',
-    'json',
-    voice,
-  ], { encoding: 'utf8', windowsHide: true })
-  const { streams, format } = JSON.parse(info)
-  const duration = Number(streams[0]?.duration ?? (streams.length ? format.duration : 0))
-  assert(Number.isFinite(duration) && duration > 0, '配音没有有效的音轨时长')
-  return duration
-}
-
 export async function loadPlan(workspace: Workspace, entry: Entry, profile: Profile, only?: string): Promise<Plan> {
   workspace.memory(entry)
   const record = (file: string) => workspace.record(entry, file)
@@ -150,6 +135,7 @@ export async function loadPlan(workspace: Workspace, entry: Entry, profile: Prof
     scenes,
     scripts,
     images: pool.images,
+    review: film.review,
     revision: film.revision ?? '',
   }
 }

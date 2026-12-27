@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
 import { it } from 'node:test'
-import { backupFiles, verifyArchive } from '../backup.ts'
-import { writeText } from '../files.ts'
+import { backup, backupFiles, verifyArchive } from '../backup.ts'
+import { readText, writeText } from '../files.ts'
 import { fileHash } from '../materials.ts'
 import { Workspace } from '../workspace.ts'
 import { fixture } from './fixture.ts'
@@ -63,4 +63,26 @@ it('真实 ZIP 解压后逐项复算，拒绝清单与压缩内容不符', (t) =
   writeText(file, 'after')
   pack()
   assert.throws(() => verifyArchive(zip, sums, root, tar), /内容不一致/)
+})
+it('打包完成后仅发布 ZIP 和外部校验值，支持中文路径与版本标记', (t) => {
+  const { workspace, entry, root } = fixture(t)
+  for (const file of [
+    'package.json',
+    'pnpm-lock.yaml',
+    'pnpm-workspace.yaml',
+    'eslint.config.ts',
+    'tsconfig.json',
+    '.gitignore',
+  ]) {
+    writeText(join(root, file), 'fixture')
+  }
+  writeText(workspace.record(entry, 'previews/local/versions.json'), '{}')
+  writeText(workspace.record(entry, 'previews/local/成片.mp4'), 'media')
+  backup(workspace, entry)
+  const folder = workspace.record(entry, 'exports')
+  const [name] = readdirSync(folder)
+  const dir = join(folder, name)
+  const zip = `${name}.zip`
+  assert.deepEqual(readdirSync(dir).sort(), [zip, `${zip}.sha256`])
+  assert.equal(readText(join(dir, `${zip}.sha256`)), `${fileHash(join(dir, zip))}  ${zip}\n`)
 })

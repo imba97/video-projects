@@ -1,6 +1,7 @@
 import { Buffer } from 'node:buffer'
 import { execFileSync } from 'node:child_process'
 import process from 'node:process'
+import { checkCinetic } from './cinetic.ts'
 import { hs, hsBinary } from './huasheng.ts'
 
 function run(command: string, args: string[], input?: Buffer) {
@@ -61,6 +62,7 @@ async function main() {
     return process.version
   })
   await check('Git', () => run('git', ['--version']).toString().trim())
+  await check('Cinetic Studio', () => checkCinetic())
   await check('终端录制', recorderVersion)
   await check('Sharp', async () => {
     const { default: sharp } = await import('sharp')

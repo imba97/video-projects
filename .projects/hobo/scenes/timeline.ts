@@ -2,6 +2,8 @@ import { strict as assert } from 'node:assert'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { formatSrt, parseSrt, timestamp as stamp } from '../../tools/render/captions.ts'
+
 interface Clip {
   idx: number
   clip_id: number
@@ -20,23 +22,12 @@ const rows = read('分镜.md').split('\n').filter(s => /^\| \d\d \|/.test(s))
 const compact = (s: string) => s.replace(/\s+/g, '')
 const spoken = (s: string) => s.replace(/[\s\p{P}]/gu, '')
 
-function seconds(value: string) {
-  const [h, m, s] = value.replace(',', '.').split(':').map(Number)
-  return h * 3600 + m * 60 + s
-}
-
-const cues = read('previews/voice/hobo.srt').split(/\n\s*\n/).map((block, i) => {
-  const [no, range, ...text] = block.split('\n')
-  const [start, end] = range.split(' --> ').map(seconds)
-  assert.equal(Number(no), i + 1)
-  assert(start >= 0 && end > start && text.join('').trim(), `字幕 ${no} 时间或内容缺失`)
-  return {
-    no: i + 1,
-    start,
-    end,
-    text: text.join(''),
-  }
-})
+const cues = parseSrt(read('previews/voice/hobo.srt')).map(({ number, start, end, text }) => ({
+  no: number,
+  start,
+  end,
+  text: text.replaceAll('\n', ''),
+}))
 
 // 所有累加保留花生调速后的原始精度。分镜边界包含停顿，只有显示时才取整。
 let cursor = 0
@@ -97,7 +88,6 @@ const shots = rows.map((row, i) => {
 })
 assert.equal(nextClip, clips.length + 1)
 assert.equal(nextParagraph, paragraphs.length + 1)
-const stamp = (t: number) => new Date(Math.round(t * 1000)).toISOString().slice(11, 23)
 const table = [
   [
     '镜号',
@@ -125,10 +115,8 @@ const table = [
 mkdirSync(out, { recursive: true })
 const network = shots.slice(21, 24)
 const offset = network[0].start
-const localTime = (t: number) => stamp(t - offset).replace('.', ',')
-const subtitles = network.flatMap(s => s.captions).map((cue, i) =>
-  `${i + 1}\n${localTime(cue.start)} --> ${localTime(cue.end)}\n${cue.text}`)
-writeFileSync(resolve(out, '22-24.srt'), subtitles.join('\n\n'))
+const subtitles = formatSrt(network.flatMap(s => s.captions), offset)
+writeFileSync(resolve(out, '22-24.srt'), subtitles)
 writeFileSync(resolve(out, 'timeline.csv'), `\uFEFF${table.map(row => row.map(cell => `"${cell.replaceAll('"', '""')}"`).join(',')).join('\r\n')}`)
 writeFileSync(resolve(out, 'timeline.json'), JSON.stringify({ pid: snapshot.pid, duration: cursor, shots }, null, 2))
 console.log(`${shots.length} 镜 · ${clips.length} 段 · ${cues.length} 条字幕 · ${stamp(cursor)}`)

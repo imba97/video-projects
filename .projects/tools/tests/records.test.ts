@@ -47,6 +47,7 @@ it('定稿绑定已审内容并纳入备份，文件被替换时提示失效', (
   const { workspace, entry } = fixture(t)
   const file = workspace.record(entry, 'previews/local/第一版.mp4')
   writeText(file, 'first')
+  assert.equal(versions(workspace, entry)[0].state, '未标记')
   const mark = (state: string) => versions(workspace, entry, '第一版.mp4', state)
   assert.throws(() => mark('final'), /审片/)
   mark('reviewed')
