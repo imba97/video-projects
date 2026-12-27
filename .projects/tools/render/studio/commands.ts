@@ -15,17 +15,20 @@ export async function studio(action: string, workspace: Workspace, entry: Entry,
       force: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
       shot: { type: 'string' },
+      jobs: { type: 'string' },
     },
   })
   if (values.help) {
-    console.log('默认 1080p / 30 fps，--draft 为 720p / 15 fps。render 支持 --shot a,b。render 和 assemble 支持 --force。')
+    console.log('默认 1080p / 30 fps，--draft 为 720p / 15 fps。render 支持 --shot a,b。render 和 assemble 支持 --force 和 --jobs auto|1|2|3|4。')
     return
   }
   if (values.shot !== undefined && (action !== 'render' || !values.shot.trim()))
     throw new Error('仅 render 支持 --shot，多个镜号用逗号分隔')
+  if (values.jobs !== undefined && !['render', 'assemble'].includes(action))
+    throw new Error('仅 render 和 assemble 支持 --jobs')
   if (values.force && !['render', 'assemble'].includes(action))
     throw new Error('仅 render 和 assemble 支持 --force')
-  const plan = await loadPlan(workspace, entry, values.draft ? 'draft' : 'final')
+  const plan = await loadPlan(workspace, entry, values.draft ? 'draft' : 'final', values.shot)
   const summary = plan.scenes.map(({ id, first, frames, fps, actions, cues }) => ({
     id,
     first,

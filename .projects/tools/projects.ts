@@ -52,12 +52,13 @@ export function status(workspace: Workspace, run: Run) {
   const videos = listing(run, 'projects', 'project', 'ls')
   const { items, folders } = catalog(run)
   const entries = Array.from(workspace.entries.values()).filter(e => e.kind === '项目')
+  const byPid = new Map(entries.filter(e => e.pid !== '-').map(e => [e.pid, e]))
   const seen = new Set<string>()
   console.log(`花生项目 ${videos.total} 个，素材文件夹 ${folders.size} 个，素材库和编辑上传共 ${items.size} 条`)
   for (const project of videos.projects) {
     const pid = String(project.pid)
     seen.add(pid)
-    const match = entries.find(e => e.pid === pid)
+    const match = byPid.get(pid)
     console.log(`  ${pid}  ${project.name}  →  ${match?.path ?? '待关联'}`)
   }
   for (const entry of entries) {

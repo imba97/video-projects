@@ -17,6 +17,7 @@ export interface Plan {
   directory: string
   scenes: Segment[]
   scripts: Map<string, string>
+  images: Record<string, string>
   revision: string
 }
 
@@ -55,6 +56,30 @@ async function sceneSource(dir: string, entry: string) {
   return `${code}\n;window.painters[${JSON.stringify(entry)}]=VideoModule.default;\n`
 }
 
+export class ImagePool {
+  readonly images: Record<string, string> = Object.create(null)
+  private paths = new Map<string, string>()
+  add(path: string) {
+    const known = this.paths.get(path)
+    if (known)
+      return known
+    const data = dataUrl(path)
+    const id = createHash('sha256').update(data).digest('hex')
+    this.paths.set(path, id)
+    this.images[id] ??= data
+    return id
+  }
+}
+
+export function selectScenes<T extends { id: string }>(scenes: T[], shot?: string) {
+  if (!shot)
+    return scenes
+  const ids = new Set(shot.split(','))
+  const selected = scenes.filter(s => ids.has(s.id))
+  assert(selected.length === ids.size, '镜号不存在，请检查 --shot')
+  return selected
+}
+
 function dataUrl(path: string) {
   const suffix = path.split('.').at(-1)!.toLowerCase()
   assert(['png', 'jpeg', 'jpg', 'webp'].includes(suffix), '请使用 PNG、JPG 或 WebP 图片')
@@ -82,7 +107,7 @@ export function voiceSeconds(voice: string) {
   return duration
 }
 
-export async function loadPlan(workspace: Workspace, entry: Entry, profile: Profile): Promise<Plan> {
+export async function loadPlan(workspace: Workspace, entry: Entry, profile: Profile, only?: string): Promise<Plan> {
   workspace.memory(entry)
   const record = (file: string) => workspace.record(entry, file)
   const film: Film = (await import(pathToFileURL(record('scenes/studio.ts')).href)).default
@@ -90,21 +115,32 @@ export async function loadPlan(workspace: Workspace, entry: Entry, profile: Prof
   const voice = checkedFile(voiceDir, film.voice)
   const cues = parseSrt(readText(checkedFile(voiceDir, film.subtitles)))
   const recordings: Record<string, Screen[]> = Object.create(null)
-  for (const scene of film.scenes) {
+  const selected = new Set(selectScenes(film.scenes, only))
+  for (const scene of selected) {
     if (!scene.terminal)
       continue
     const { name } = scene.terminal
-    recordings[name] = readJson<Screen[]>(record(`previews/terminal/${recordingName(name)}`), [])
+    recordings[name] ??= readJson<Screen[]>(record(`previews/terminal/${recordingName(name)}`), [])
   }
-  const scenes = compileTimeline(film, cues, voiceSeconds(voice), profile, recordings)
+  // 所有切点均按全片计算。选镜渲染跳过无关的终端文件、脚本和图片。
+  const layout = only
+    ? {
+        ...film,
+        scenes: film.scenes.map(scene => selected.has(scene)
+          ? scene
+          : { ...scene, terminal: undefined }),
+      }
+    : film
+  const scenes = compileTimeline(layout, cues, voiceSeconds(voice), profile, recordings)
+  const pool = new ImagePool()
   const scripts = new Map<string, string>()
   const media = safePath(workspace.projects, entry.path)
-  for (const shot of scenes) {
+  for (const shot of selectScenes(scenes, only)) {
     if (!scripts.has(shot.entry))
       scripts.set(shot.entry, await sceneSource(record('scenes'), shot.entry))
     shot.assets = Object.fromEntries(Object.entries(shot.assets).map(([key, path]) => [
       key,
-      dataUrl(checkedFile(media, path)),
+      pool.add(checkedFile(media, path)),
     ]))
   }
   return {
@@ -113,6 +149,7 @@ export async function loadPlan(workspace: Workspace, entry: Entry, profile: Prof
     directory: record(`.cache/studio/${profile}`),
     scenes,
     scripts,
+    images: pool.images,
     revision: film.revision ?? '',
   }
 }

@@ -1,5 +1,5 @@
 import type { Plan } from './plan.ts'
-import type { Profile, Segment } from './timeline.ts'
+import type { Profile } from './timeline.ts'
 import { strict as assert } from 'node:assert'
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
@@ -12,13 +12,15 @@ import { fileHash } from '../../materials.ts'
 import { encoding } from '../video.ts'
 import { encode } from './encode.ts'
 import { fontSignature } from './environment.ts'
-import { bundle, rendererFile, sceneKey } from './plan.ts'
+import { jobCount, runJobs } from './jobs.ts'
+import { bundle, rendererFile, sceneKey, selectScenes } from './plan.ts'
 import { profiles } from './timeline.ts'
 
 export interface Options {
   force?: boolean
   shot?: string
   draft?: boolean
+  jobs?: string
 }
 
 export function verifyMedia(path: string, profile: Profile, frames: number, withAudio = false) {
@@ -48,17 +50,11 @@ export function reusable(file: string) {
   return existsSync(file) && existsSync(`${file}.sha256`) && readText(`${file}.sha256`).trim() === fileHash(file)
 }
 
-export function selectScenes(scenes: Segment[], shot?: string) {
-  if (!shot)
-    return scenes
-  const ids = new Set(shot.split(','))
-  const selected = scenes.filter(s => ids.has(s.id))
-  assert(selected.length === ids.size, '镜号不存在，请检查 --shot')
-  return selected
-}
+export { selectScenes } from './plan.ts'
 
 export async function render(plan: Plan, options: Options) {
   const { profile, directory } = plan
+  const jobs = jobCount(options.jobs)
   const selected = selectScenes(plan.scenes, options.shot)
   mkdirSync(directory, { recursive: true })
   const engine = await bundle(rendererFile('exporter'))
@@ -79,9 +75,9 @@ export async function render(plan: Plan, options: Options) {
     plan.revision,
     process.env.CHROME_PATH ?? 'chrome',
   ])
-  const files: string[] = []
   try {
-    for (const shot of selected) {
+    console.log('分镜编码并发上限', jobs)
+    return await runJobs(selected, jobs, async (shot) => {
       const source = plan.scripts.get(shot.entry)!
       const key = sceneKey(shot, source, engine, profile, settings)
       const file = join(directory, `${key}.mp4`)
@@ -92,7 +88,8 @@ export async function render(plan: Plan, options: Options) {
         const pending = join(directory, `${randomUUID()}.mp4`)
         try {
           const code = ['window.painters={};', source, engine].join('\n')
-          await encode(browser, shot, profile, code, codec, pending)
+          const assets = Object.fromEntries(Object.entries(shot.assets).map(([k, id]) => [k, plan.images[id]]))
+          await encode(browser, { ...shot, assets }, profile, code, codec, pending)
           verifyMedia(pending, profile, shot.frames)
           const hash = fileHash(pending)
           renameSync(pending, file)
@@ -103,9 +100,8 @@ export async function render(plan: Plan, options: Options) {
         }
         console.log(shot.id, '重绘', file)
       }
-      files.push(file)
-    }
-    return files
+      return file
+    })
   }
   finally {
     await browser.close()

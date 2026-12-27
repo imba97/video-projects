@@ -40,7 +40,12 @@ export async function preview(plan: Plan) {
   const type = audioFormats[extname(plan.voice).toLowerCase()]
   assert(type, '浏览器预览需要 M4A、MP3、WAV、FLAC 或 OGG')
   const src = `data:${type};base64,${readFileSync(plan.voice).toString('base64')}`
-  const data = JSON.stringify({ src, ...profiles[plan.profile], scenes: plan.scenes })
+  const data = JSON.stringify({
+    src,
+    ...profiles[plan.profile],
+    scenes: plan.scenes,
+    images: plan.images,
+  })
   const script = [
     'window.painters={};',
     ...plan.scripts.values(),

@@ -81,11 +81,14 @@ export function cleanText(value: string) {
   return value.replace(/https?:\/\/[^\s<>"']+/gi, '[链接已省略]')
 }
 
-export function catalog(run: Run) {
+// 查询单个素材时只访问对应来源，找到目标后不再读取剩余文件夹。
+export function catalog(run: Run, target?: { origin: 'library' | 'upload', id: string }) {
   const list = (...args: string[]) => listing(run, 'materials', 'material', 'ls', ...args)
-  const library = list()
+  const library = target?.origin === 'upload'
+    ? undefined
+    : list()
   const items: Inventory = new Map()
-  const folders = new Map(library.folders?.map(f => [
+  const folders = new Map(library?.folders?.map(f => [
     String(f.id),
     f.name,
   ]))
@@ -106,9 +109,15 @@ export function catalog(run: Run) {
       })
     }
   }
-  collect(library, 'library')
-  for (const folder of folders.keys())
-    collect(list('--folder', folder), 'library', folder)
-  collect(list('--uploads'), 'upload')
+  if (library) {
+    collect(library, 'library')
+    for (const folder of folders.keys()) {
+      if (target && items.has(`library:${target.id}`))
+        break
+      collect(list('--folder', folder), 'library', folder)
+    }
+  }
+  if (target?.origin !== 'library')
+    collect(list('--uploads'), 'upload')
   return { items, folders }
 }

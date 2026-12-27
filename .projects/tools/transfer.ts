@@ -30,7 +30,7 @@ export function link(run: Run, assets: Materials, pid: string, id: string, optio
     }, asset, clip)
   }
   else {
-    const item = catalog(run).items.get(`${source}:${id}`)
+    const item = catalog(run, { origin: source, id }).items.get(`${source}:${id}`)
     if (!item)
       throw new Error('指定来源中没有该 ID，请检查 status')
     assets.link(item, asset, clip)
