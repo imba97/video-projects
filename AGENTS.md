@@ -11,6 +11,8 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | 一个随时启动的日志收集工具 | Flash Debug、flash-debug、日志收集工具 | 项目 | - | projects/flash-debug | 306917994102969 | READY |
 | Hobo | hobo-rs | 项目 | - | projects/hobo | 307282864922640 | READY |
+| 视频工作流迭代 | 视频工作流、video-workflow | 系列 | - | projects/video-workflow | - | - |
+| 做一个视频工作流 | 视频工作流迭代第 1 期、视频工作流第一期、01-intro | 项目 | 视频工作流迭代 | projects/video-workflow/01-intro | - | 本地已出片 |
 <!-- projects:end -->
 
 ## 全局创作偏好
@@ -41,7 +43,7 @@
 ### 技术分享与软件演示
 
 - 百炼提供配音和字级时间戳，在本地整理字幕、制作画面、合成及审片。整片制作、云端换镜和审片用 [视频制作](.agents/skills/video-production/SKILL.md)（`$video-production`），局部画面制作和重绘用 [分镜画面制作](.agents/skills/scene-rendering/SKILL.md)（`$scene-rendering`）。
-- 下一个个人视频首次使用并调试 `$cinetic-studio`。在拆分镜和审片时按[视频制作中的接入约定](.agents/skills/video-production/SKILL.md#个人视频的动效设计与审片)执行。已有成片和公司项目保持原流程。
+- 个人视频已在《做一个视频工作流》试用 `$cinetic-studio`。在拆分镜和审片时按[视频制作中的接入约定](.agents/skills/video-production/SKILL.md#个人视频的动效设计与审片)执行。已有成片和公司项目保持原流程。
 - [本地分镜框架](.projects/README.md#本地分镜框架)使用 Remotion Player 交互预览，正式导出仍由本地绘图和 FFmpeg 完成。画面风格按选题决定。
 - 选材依次考虑自己的操作录屏、项目截图和已有素材、自制示意动画、AI 辅助画面、第三方通用素材。演示真实功能时优先给观众看实际操作，自动匹配的结果要逐镜核对。项目限定只用自有素材时遵守该限制。
 - 每段口播尽量对应一个分镜，镜内动作跟随具体语句。用同一组示例串起问题、排查和结果。放大当前操作，标注跟随光标或目标字段，给命令和链接留出阅读时间。按项目选择配色与字体，全片统一标注，预留字幕空间。
