@@ -12,7 +12,7 @@
 | 一个随时启动的日志收集工具 | Flash Debug、flash-debug、日志收集工具 | 项目 | - | projects/flash-debug | 306917994102969 | READY |
 | Hobo | hobo-rs | 项目 | - | projects/hobo | 307282864922640 | READY |
 | 视频工作流迭代 | 视频工作流、video-workflow | 系列 | - | projects/video-workflow | - | - |
-| 做一个视频工作流 | 【01】做一个视频工作流、视频工作流迭代第 1 期、视频工作流第一期、01-intro | 项目 | 视频工作流迭代 | projects/video-workflow/01-intro | - | B 站已存草稿，未投稿 |
+| 做一个视频工作流 | 【01】做一个视频工作流、视频工作流迭代第 1 期、视频工作流第一期、01-intro | 项目 | 视频工作流迭代 | projects/video-workflow/01-intro | - | B 站已存草稿，抖音已在 Chrome 暂存，均未投稿 |
 <!-- projects:end -->
 
 ## 全局创作偏好
@@ -83,7 +83,7 @@
 
 ## 使用花生与 Git
 
-- [视频分发](.projects/README.md#视频分发) 使用 `pnpm videos dist` 和平台 HTTP API。分发需支持 CI 非交互执行，不控制浏览器。B 站只维护 Web API 实现，通过 App 扫码登录。CI 只读取受保护的扫码会话，不需要申请应用。平台代码放在 `.projects/tools/distribution/adapters/<平台>/`，登录、上传、投稿、编辑和查询各自分文件，由 `index.ts` 导出。
+- [视频分发](.projects/README.md#视频分发) 使用 `pnpm videos dist` 和平台 HTTP API。B 站只维护 Web API 实现，通过 App 扫码登录。抖音首次登录或会话失效时，允许本机打开独立的官方登录窗口供本人扫码。账号与作品查询、素材上传和投稿走 HTTP API。抖音在本地预览表单，试传不生成发布确认值。定稿后核对预览，用户另行确认公开投稿才可执行发布。CI 只读取受保护的扫码会话，不启动浏览器。平台代码放在 `.projects/tools/distribution/adapters/<平台>/`，登录、上传、投稿、编辑和查询各自分文件，由 `index.ts` 导出。
 - 上传会发送素材。先用 `dist check` 离线核对视频、封面和公开文案。需要用户到创作中心检查时，按要求用 `dist draft` 将已上传的素材和文案存入草稿箱。存草稿不代表审片通过或授权投稿。公开投稿和修改线上稿件须单独得到明确授权。确认值只绑定本次内容，不能代替用户授权。提交结果未知时先查平台，勿自动重投。
 - 分发凭据和待投稿记录仅放本机私有缓存或 CI 受保护的临时存储，禁止写入 Git、备份和日志。可同步的项目配置和分发历史放在项目对应的 `distribution.json`。
 

@@ -1,5 +1,5 @@
 import type { Job } from './job.ts'
-import type { UploadResult } from './types.ts'
+import type { MediaAdapter, PublishingAdapter, Receipt, StagedUpload, UploadResult } from './types.ts'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { existsSync, rmSync } from 'node:fs'
@@ -10,16 +10,16 @@ import { check, identity, lock, settings } from './job.ts'
 import { metadata } from './manifest.ts'
 import { privateJson, requireAccount } from './utils/session.ts'
 
-interface Pending {
+export interface Pending<T = UploadResult> {
   owner: ReturnType<typeof identity>
   nonce: string
   sha256: string
   coverHash: string
   metadataHash: string
-  uploaded: UploadResult
+  uploaded: T
 }
 
-export function pendingPath(task: Job) {
+export function pendingPath(task: Job<MediaAdapter>) {
   return task.workspace.record(task.entry, `.cache/distribution/${task.adapter.id}/${task.alias}/pending.json`)
 }
 
@@ -138,17 +138,18 @@ export async function draft(task: Job, preview?: string) {
   })
 }
 
-export async function publish(task: Job, code: string) {
+export async function publish(task: Job<PublishingAdapter>, code: string) {
   const { workspace, entry, adapter, ctx, alias } = task
   const file = pendingPath(task)
-  const pending = readJson<Pending | null>(file, null)
+  const pending = readJson<Pending<UploadResult | StagedUpload> | null>(file, null)
   assert(!pending || !('trial' in pending), '试传回执不能投稿')
   assert(pending && fingerprint(pending) === code, '待投稿记录缺失或确认值不匹配，请先核对 upload 输出')
-  assert(pending.uploaded?.filename, '旧回执无法用于 Web 投稿，请重新上传')
+  const { uploaded } = pending
+  assert(uploaded && typeof uploaded === 'object', '缺少素材回执')
   const user = await requireAccount(adapter, ctx, pending.owner.userId)
   assert.deepEqual(identity(task, user.id), pending.owner, '待投稿记录与项目或账号不匹配')
   return exclusive(lock(task, user.id), async () => {
-    const latest = readJson<Pending | null>(file, null)
+    const latest = readJson<Pending<UploadResult | StagedUpload> | null>(file, null)
     assert(latest && fingerprint(latest) === code, '待投稿记录已变化')
     const fields = metadata(workspace, entry, settings(task))
     assert(fingerprint(fields) === pending.metadataHash, '投稿信息已变化，请重新核对')
@@ -159,6 +160,16 @@ export async function publish(task: Job, code: string) {
     }
     const { sha256 } = pending
     checkDuplicate(workspace, adapter.id, user.id, sha256)
+    let submit: () => Promise<Receipt>
+    if ('stage' in adapter) {
+      assert('formHash' in uploaded && uploaded.videoId && uploaded.coverUri, '缺少表单或素材回执')
+      const body = adapter.submission(fields, uploaded)
+      submit = () => adapter.publish(ctx, body, user.id)
+    }
+    else {
+      assert('filename' in uploaded && uploaded.filename, '旧回执无法用于 Web 投稿，请重新上传')
+      submit = () => adapter.publish(ctx, fields, uploaded)
+    }
     const item = {
       platform: adapter.id,
       account: alias,
@@ -170,7 +181,7 @@ export async function publish(task: Job, code: string) {
     }
     // 网络中断时保留未知记录，禁止自动重投。
     saveReceipt(workspace, entry, item)
-    const result = await adapter.publish(ctx, fields, pending.uploaded)
+    const result = await submit()
     assert(result.id && result.state !== 'unknown', '投稿回执未知，请核对线上稿件')
     saveReceipt(workspace, entry, {
       ...item,
@@ -181,7 +192,7 @@ export async function publish(task: Job, code: string) {
   })
 }
 
-export async function status(task: Job, id?: string, link = false) {
+export async function status(task: Job<PublishingAdapter>, id?: string, link = false) {
   const { workspace, entry, adapter, alias, ctx } = task
   const items = records(workspace, entry).history.filter(r => r.platform === adapter.id && r.account === alias)
   const last = items.at(-1)

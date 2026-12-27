@@ -28,7 +28,28 @@ Git 不会恢复媒体文件。花生的素材库、编辑时的上传和 Flow �
 
 ## 视频分发
 
-分发走 HTTP API，使用 Node.js 24+、pnpm、Sharp 和 FFprobe，无需 Chrome、Playwright 会话或桌面。成片渲染仍沿用原工具。当前适配器支持 B 站原创稿件。以下命令在仓库根目录执行，项目路径也可用 `系列/单集`。
+分发走 HTTP API，使用 Node.js 24+、pnpm、Sharp 和 FFprobe。B 站支持原创稿件，抖音支持登录、账号和作品查询、素材上传、本地表单预览和确认投稿。只在本机扫码登录抖音时需要 Chrome 或 Edge。以下命令在仓库根目录执行，项目路径也可用 `系列/单集`。
+
+### 抖音扫码登录、查询与投稿
+
+1. 在可信设备执行 `pnpm videos dist login douyin`，在新开的抖音创作者中心窗口用抖音 App 扫码确认。窗口使用独立的临时浏览器环境，关闭可取消，五分钟超时。账号核对成功后自动关闭。同一别名不能切换到其他账号。
+2. 用 `pnpm videos dist accounts -p douyin` 核对账号。省略平台时查询该别名已配置的所有平台。
+3. 用 `pnpm videos dist works douyin --count 3` 查询一页作品。默认每页 12 条。下一页传入 `--cursor <nextCursor>`，返回 null 表示已到末页。作品 ID 和游标都按字符串处理。
+4. 会话仅保存在 `.projects/library/.cache/distribution/douyin/<账号别名>/web-session.json`。该文件可用于登录，禁止打印、分享或提交。CI 通过受保护的 `DOUYIN_SESSION` 注入该 JSON，多账号的变量命名与 B 站一致。查询不会启动浏览器。登录失效时回到可信设备重新扫码。
+
+试传读取单集的 `投稿.md` 和 [distribution.json 示例](video-workflow/01-intro/distribution.json) 中的 `platforms.douyin`。本工具预检标题最多 30 字、简介含话题最多 1000 字、话题最多 5 个，不带空格和 #。作者声明可设 `options.declaration` 为 `aigc`。如有抖音合集，`options.mixId` 填该平台的数字字符串。
+
+1. 本地检查用 `pnpm videos dist check video-workflow/01-intro -p douyin --preview video-workflow-01.mp4`。文件名相对单集的 `previews/local/`。省略 `--preview 文件名` 时读取定稿。
+2. 确认后把 `check` 换成 `upload`，真实上传封面和视频并检查转码结果。按账号和文件哈希分别复用回执。修改文案后重跑可刷新表单。确认回执失效后才用 `--replace` 重传两份素材。
+3. 打开命令返回的 `preview.html` 查看本地源文件、文案和选项。该页、`form.json` 和回执仅放在单集的 `.cache/distribution/douyin/<账号别名>/`。试传不产生确认值，也不存云端草稿。
+4. 定稿后执行 `pnpm videos dist upload <项目> -p douyin`，复用相同文件的回执。核对本地预览，文案修改后重跑会更新 `pending.json` 和确认值。CI 须保护待投稿记录，单独审批确认值，不能将上传结果自动传给发布步骤。
+5. 仅在用户明确同意公开投稿后执行 `pnpm videos dist publish <项目> -p douyin --confirm <确认值>`。提交单条公开作品，不定时。接口只做过模拟验证，首次实发需核对平台是否要求额外验证。
+6. `pnpm videos dist status <项目> -p douyin` 最多核对最近 5 页作品，`submitted` 仅代表已提交。缺少回执时停止重投，在创作者中心核实后才用 `status` 加 `--id <作品编号> --link` 补登。
+
+抖音草稿的适用范围
+
+- [创作者中心上传页](https://creator.douyin.com/creator-micro/content/upload)的普通视频「暂存离开」保存在当前浏览器的本地存储，换设备或从 CI 上传无法在该页恢复。长文章走单独的云端草稿流程。
+- 合集和短剧的批量预上传另有云端队列，需账号具备 `multi_video_upload` 权限并指定目标合集或短剧。开通合集管理不代表有批量上传权限。普通视频仍使用本地预览，不调用长文章接口或用定时、私密发布代替草稿。
 
 ### B 站扫码登录
 
@@ -40,7 +61,7 @@ Git 不会恢复媒体文件。花生的素材库、编辑时的上传和 Flow �
 4. CI 使用 `CI=true`，将该文件的 JSON 内容作为受保护的 Secret 注入 `BILIBILI_SESSION`。指定 `--account second` 时改用 `BILIBILI_SESSION_SECOND`。别名转大写，短横线编码为 `_0`，下划线编码为 `_1`。CI 不读取本机文件或 .env，不会等待扫码。会话失效时在可信设备重新扫码并更新 Secret。
 5. 本机也能通过环境变量或 .env 提供会话，优先于缓存。需要重新扫码时先移除对应变量。旧浏览器配置不会被读取。
 
-### 准备稿件
+### B 站准备稿件
 
 1. 在 `previews/local/` 审片，用 `pnpm videos versions hobo 成片.mp4 --mark reviewed` 标记后再用同一文件执行 `--mark final`。上传时复算定稿和封面哈希。
 2. 参考 [Hobo 投稿资料](hobo/投稿.md)。在 `投稿.md` 首个二级标题前填写一个 `[封面](相对路径)`，指向项目素材目录的 16:9 JPG 或 PNG，最低 960×600，最大 5 MB。只读取 `## 标题`、`## 简介`、`## 标签`，标签可用顿号、逗号或换行分隔。章节、置顶评论和私人备注不自动上传。
@@ -58,7 +79,7 @@ Git 不会恢复媒体文件。花生的素材库、编辑时的上传和 Flow �
 }
 ```
 
-### 上传、存草稿、发布和编辑
+### B 站上传、存草稿、发布和编辑
 
 系列可在 `.projects/<系列>/distribution.json` 的 `platforms.bilibili.options` 记录共用的创作声明 `creationStatementId` 和合集 `seasonId`，均填数字 ID。同一账号别名下各期自动继承，单集参数优先。标题、简介、标签和投稿历史由单集独立维护。参考[视频工作流迭代的系列配置](video-workflow/distribution.json)。
 

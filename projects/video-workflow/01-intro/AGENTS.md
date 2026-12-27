@@ -24,6 +24,10 @@
 
 ## 决定与进度
 
+抖音账号「imba久期」已试传本期视频和原版横封面，转码结果为 1920×1080、382.4 秒。[本地表单预览](../../../.projects/video-workflow/01-intro/.cache/distribution/douyin/default/preview.html)沿用本期标题和简介，话题及作者声明为试填。用户允许存草稿，先不发布。核对时普通视频暂存依赖浏览器本地存储，账号未开通批量上传，合集列表为空。本期保留本地预览与上传回执，未创建抖音云端草稿，未送审或发布。
+
+本期已在常用 Chrome 的抖音创作者中心点击「暂存离开」，返回[发布视频页](https://creator.douyin.com/creator-micro/content/upload)后确认出现「继续编辑」。仅此浏览器本地暂存，未点击发布。横封面用原版居中裁成 4:3，抖音的 3:4 竖封面会裁掉标题两端，单独用原有绘图代码重排，临时图只用于本期网页暂存。保留原有系列封面，不改变其他项目的规则。网页检查时「同时发布到今日头条」已开启，正式发布前单独核对。
+
 已只读核对 imba久期在 [B 站创作中心草稿箱](https://member.bilibili.com/platform/upload-manager/article?group=draft)修改的表单。[投稿文案](../../../.projects/video-workflow/01-intro/投稿.md)沿用「【01】做一个视频工作流」和用户改写的简介。本期网页分区为「知识」（`human_type2 = 1010`），[分发配置](../../../.projects/video-workflow/01-intro/distribution.json)同时保留草稿的旧字段 `tid = 231`。创作声明和合集见[系列约定](../AGENTS.md#b-站投稿)。草稿列表时长仍返回 0。公开投稿需另行确认。
 
 用户授权无人值守完成本期。按[口播稿](../../../.projects/video-workflow/01-intro/文稿.md)和[分镜记录](../../../.projects/video-workflow/01-intro/分镜.md)完成 56 段、26 镜。用本人 4 号音色和 CosyVoice 3.5 Flash 配音，按实际时间制作画面，本地合成，无配乐。没有新建花生项目。

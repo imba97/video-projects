@@ -1,5 +1,12 @@
 {
   "platforms": {
+    "douyin": {
+      "account": "default",
+      "tags": ["Codex", "视频工作流", "开源", "MotionCanvas", "FFmpeg"],
+      "options": {
+        "declaration": "aigc"
+      }
+    },
     "bilibili": {
       "account": "default",
       "options": {

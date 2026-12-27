@@ -1,5 +1,5 @@
 import type { Workspace } from '../../workspace.ts'
-import type { Context, DistributionAdapter } from '../types.ts'
+import type { AccountAdapter, Context } from '../types.ts'
 import { randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -17,7 +17,14 @@ export function sessionFile(workspace: Workspace, platform: string, alias: strin
   return safePath(workspace.mirror, `library/.cache/distribution/${accountAlias(platform)}/${accountAlias(alias)}/web-session.json`)
 }
 
-export function context(workspace: Workspace, adapter: DistributionAdapter, alias: string): Context {
+export function sessionVariable(platform: string, alias: string) {
+  const key = `${platform.toUpperCase()}_SESSION`
+  return alias === 'default'
+    ? key
+    : `${key}_${alias.toUpperCase().replaceAll('_', '_1').replaceAll('-', '_0')}`
+}
+
+export function context(workspace: Workspace, adapter: AccountAdapter, alias: string): Context {
   const file = sessionFile(workspace, adapter.id, alias)
   const envFile = process.env.CI
     ? undefined
@@ -52,7 +59,7 @@ export function privateJson(file: string, data: unknown) {
   }
 }
 
-export async function requireAccount(adapter: DistributionAdapter, ctx: Context, expected?: string) {
+export async function requireAccount(adapter: AccountAdapter, ctx: Context, expected?: string) {
   const user = await adapter.account(ctx)
   if (expected && user.id !== expected)
     throw new Error('当前账号与原记录不符，已停止')

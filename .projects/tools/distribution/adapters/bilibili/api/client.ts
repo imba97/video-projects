@@ -1,6 +1,7 @@
 import type { Context } from '../../../types.ts'
 import assert from 'node:assert/strict'
 import { readJson } from '../../../../files.ts'
+import { sessionVariable } from '../../../utils/session.ts'
 
 export const cookieNames = [
   'SESSDATA',
@@ -12,9 +13,7 @@ export const cookieNames = [
 export type Session = Partial<Record<typeof cookieNames[number], string>>
 
 export function sessionKey(alias: string) {
-  return alias === 'default'
-    ? 'BILIBILI_SESSION'
-    : `BILIBILI_SESSION_${alias.toUpperCase().replaceAll('_', '_1').replaceAll('-', '_0')}`
+  return sessionVariable('bilibili', alias)
 }
 
 export function assertSession(session: Session | null): asserts session is Session {
