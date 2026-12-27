@@ -188,13 +188,15 @@ pnpm videos upload "城市漫游/第一集" "视频/湖面.mp4" --folder 42 --ap
 
 ## 个人视频配音
 
-新个人视频使用北京地域百炼 CosyVoice 3.5 Flash，复用尾音对照 4 号（C 组，参考录音 02「演示操作」）的本人音色。根目录 `.env` 中配置 `DASHSCOPE_API_KEY` 和 `COSYVOICE_VOICE_ID`。直接按 1.20 倍生成，单次调整用 `--rate`。原盲测 A 使用参考录音 01，仅保留作对照。换设备时同步本机私有配置，音色 ID 不进 Git。
+新个人视频使用北京地域百炼 CosyVoice 3.5 Flash，复用尾音对照 4 号（C 组，参考录音 02「演示操作」）的本人音色。直接按 1.20 倍生成，单次调整用 `--rate`。原盲测 A 使用参考录音 01，仅保留作对照。
+
+换机时按[工具初始化](../.agents/skills/tool-setup/SKILL.md#从-ix-env-恢复个人配音)确认个人 `default` profile，在根目录运行 `pnpm videos voice pull`，再运行 `pnpm videos voice check`。前者通过 ix env 从 `ai` 读取 `DASHSCOPE_API_KEY`，从 `video-projects` 读取 `COSYVOICE_VOICE_ID`。仅补齐根目录 `.env` 缺失的项，遇到冲突保持文件原样。不要将整个 `.env` 推送至任一分组或提交到视频仓库。
 
 将一段已确认的纯口播放入 `.projects/<项目路径>/previews/voice/01.txt`。用 `pnpm videos voice speak .projects/<项目路径>/previews/voice/01.txt` 检查，核对范围和费用后加 `--confirm` 生成。只发送该段文字，换行会合并。WAV 与含字级时间戳的 JSON 写到同目录，重复请求复用缓存。字幕断句、专有名词和镜头时间按实际音频核对。
 
 ## 本地声音盲测
 
-在仓库根目录运行 `pnpm videos voice check`。工作区为 `.projects/library/tmp/voice-blind-test/`，所有录音、音色 ID、评分与模型均留在 Git 之外。根目录 `.env` 只填北京地域的 `DASHSCOPE_API_KEY`，不把密钥交给试听网页。
+在仓库根目录运行 `pnpm videos voice check`。工作区为 `.projects/library/tmp/voice-blind-test/`，所有录音、音色 ID、评分与模型均留在视频仓库的 Git 之外。百炼盲测复用北京地域的 `DASHSCOPE_API_KEY`，不把密钥交给试听网页。
 
 1. 手机录音放入 `inbox/`。先核对录音和停顿。用 `pnpm videos voice cut reference 录音.m4a 2 18` 提取一段独立的干净样本，另用 `pnpm videos voice cut human 录音.m4a 95 150` 提取真人对照。秒数仅作示例，按实际录音调整。保留原件。
 2. 在 `private/` 下核对参考样本逐字稿 `reference.txt`、真人对照稿 `target.txt` 和同稿的花生配音 `baseline.wav`。本机 Qwen 按换行分段，云端合并为一段。真人对照音频 `human.wav` 仅用于本地播放。

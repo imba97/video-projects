@@ -49,7 +49,7 @@
 
 ### 读稿音色核对
 
-个人视频复用[默认配音](.projects/README.md#个人视频配音)。旧参考录音 01 的音色在「一般」收尾处听感不自然，保留作对照。试音时注意连读、尾音和换气。本机从根目录 `.env` 读取 `DASHSCOPE_API_KEY` 和 `COSYVOICE_VOICE_ID`，不提交密钥或音色 ID。已有项目保留原选项。
+个人视频复用[默认配音](.projects/README.md#个人视频配音)。旧参考录音 01 的音色在「一般」收尾处听感不自然，保留作对照。试音时注意连读、尾音和换气。换机运行 `pnpm videos voice pull`，通过 ix env 的个人 `default` 配置恢复根目录 `.env`。通用 `ai` 分组管理 `DASHSCOPE_API_KEY`，项目 `video-projects` 分组管理 `COSYVOICE_VOICE_ID`。两项均不提交到视频仓库。已有项目保留原选项。
 
 ### 使用花生配音的项目
 

@@ -10,6 +10,7 @@ import { voiceSeconds } from '../render/media.ts'
 import { checkReference, convert, measure } from './audio.ts'
 import { Bailian, models } from './bailian.ts'
 import { interpreter, localVoice } from './local.ts'
+import { pullVoiceEnv } from './pull.ts'
 import { session } from './session.ts'
 
 const root = resolve(import.meta.dirname, '../../..')
@@ -155,6 +156,14 @@ async function generateCloud(selected: string[], consent: boolean) {
 
 export function registerVoice(cli: Command) {
   const voice = cli.command('voice').description('个人视频配音与本地声音盲测')
+  voice.command('pull')
+    .description('从 ix env 的 ai 和 video-projects 分组补齐本机配音配置')
+    .action(() => {
+      const added = pullVoiceEnv(root, narration.model)
+      console.log(added.length
+        ? `已补齐 ${added.join('、')}`
+        : '配音配置与 ix env 一致')
+    })
   voice.command('speak <file>')
     .description('用本人 CosyVoice 3.5 Flash 音色朗读 .projects 下的纯文本，默认仅检查')
     .option('--rate <number>', '本次语速倍率')

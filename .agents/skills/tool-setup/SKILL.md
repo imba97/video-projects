@@ -1,6 +1,6 @@
 ---
 name: tool-setup
-description: 初始化或检查本视频仓库的工具环境。适用于换电脑、克隆后恢复依赖、安装 asciinema 终端录制器或排查 Windows WSL、Linux、macOS 下的 Node.js、pnpm、esno、Sharp、FFmpeg、FFprobe、Chrome 和花生 CLI。用户说“工具初始化”或“同步开发工具”时使用。
+description: 初始化或检查本视频仓库的工具环境。适用于换电脑、克隆后恢复依赖、通过 ix env 恢复百炼配音配置、安装 asciinema 终端录制器或排查 Windows WSL、Linux、macOS 下的 Node.js、pnpm、esno、Sharp、FFmpeg、FFprobe、Chrome 和花生 CLI。用户说“工具初始化”或“同步开发工具”时使用。
 ---
 
 # 工具初始化
@@ -13,6 +13,14 @@ description: 初始化或检查本视频仓库的工具环境。适用于换电�
 2. 在仓库根目录执行 `pnpm install --frozen-lockfile`，包含开发依赖和 prepare 钩子。Sharp、esno、TypeScript 和代码检查工具随锁文件安装。不要跨设备复制 node_modules。若锁文件与配置不一致，报告差异，保留锁文件。若 Sharp 无法加载，核对 Node 架构、平台原生可选依赖和 pnpm 构建策略，在当前平台重装依赖。
 3. 运行 `ffmpeg -version` 和 `ffprobe -version`。两者齐全时保留现有安装。如果命令找不到，先查安装位置和 PATH。缺少时用设备现有包管理器安装包含两者的 FFmpeg 套件。Windows 可先用 `winget show --id Gyan.FFmpeg -e` 核实，再用 `winget install --id Gyan.FFmpeg -e` 安装。macOS 可用 `brew install ffmpeg`，Linux 可用发行版的 ffmpeg 包。刷新当前进程 PATH 并复查，保留其他路径。
 4. 查找 `hs --version`，也检查 `HS_HOME` 或用户目录下的 `.hs/bin`。Windows 文件名为 `hs.exe`。如果已有安装可直接用完整路径。缺少时使用[花生官方 CLI 安装方式](https://github.com/huasheng-labs/huasheng-cli)，例如 `npm install -g @huasheng-labs/hs`。不从其他设备复制凭据。
+
+## 从 ix env 恢复个人配音
+
+完整初始化时恢复配音配置。仅诊断时只运行 `pnpm videos voice check`。配音使用已创建的 4 号音色，换机无需重新克隆或生成试音。
+
+1. 检查 `ix --version` 和 `ix env list --profile default`。缺少 CLI 时安装 `npm install -g initx`，缺少环境插件时用 `ix plugin add env` 安装 `@initx-plugin/env`。确认个人 `default` 指向 GitHub 私有仓库 `imba97/env`，能列出 `ai` 和 `video-projects`。若未授权或仓库不匹配，保留本地配置，继续其他检查，提示用户在本机配置个人 profile。不要切到公司 profile 或在聊天里索要令牌。
+2. 在本仓库根目录运行 `pnpm videos voice pull`。命令通过 `ix env` 从通用 `ai` 选取 `DASHSCOPE_API_KEY`，从项目专用 `video-projects` 选取 `COSYVOICE_VOICE_ID`，仅将这两项补入 Git 忽略的 `.env`。不要直接将整个 `ai` 分组拉到项目，不要打印分组 JSON、密钥或音色 ID。遇到同名值冲突时先核对，保留本机配置。
+3. 用 `pnpm videos voice check` 检查模型、1.2 倍语速、音色和密钥的配置状态。此检查不验证百炼联网权限。历史盲测录音、评分、本地 Qwen 模型和缓存属于可选项，常规配音不需要恢复。
 
 ## 本地分镜工具
 
