@@ -186,6 +186,22 @@ pnpm videos upload "城市漫游/第一集" "视频/湖面.mp4" --folder 42 --ap
 
 上传前会重新报价，费用有变化或报价不完整就停止。上传的文件可能还在分析，用 `sync` 核对就绪状态。遇到超时或不确定的结果，先用 `status` 核对，再用 `link` 补记已有 ID。
 
+## 个人视频配音
+
+新个人视频使用北京地域百炼 CosyVoice 3.5 Flash，复用尾音对照 4 号（C 组，参考录音 02「演示操作」）的本人音色。根目录 `.env` 中配置 `DASHSCOPE_API_KEY` 和 `COSYVOICE_VOICE_ID`。直接按 1.20 倍生成，单次调整用 `--rate`。原盲测 A 使用参考录音 01，仅保留作对照。换设备时同步本机私有配置，音色 ID 不进 Git。
+
+将一段已确认的纯口播放入 `.projects/<项目路径>/previews/voice/01.txt`。用 `pnpm videos voice speak .projects/<项目路径>/previews/voice/01.txt` 检查，核对范围和费用后加 `--confirm` 生成。只发送该段文字，换行会合并。WAV 与含字级时间戳的 JSON 写到同目录，重复请求复用缓存。字幕断句、专有名词和镜头时间按实际音频核对。
+
+## 本地声音盲测
+
+在仓库根目录运行 `pnpm videos voice check`。工作区为 `.projects/library/tmp/voice-blind-test/`，所有录音、音色 ID、评分与模型均留在 Git 之外。根目录 `.env` 只填北京地域的 `DASHSCOPE_API_KEY`，不把密钥交给试听网页。
+
+1. 手机录音放入 `inbox/`。先核对录音和停顿。用 `pnpm videos voice cut reference 录音.m4a 2 18` 提取一段独立的干净样本，另用 `pnpm videos voice cut human 录音.m4a 95 150` 提取真人对照。秒数仅作示例，按实际录音调整。保留原件。
+2. 在 `private/` 下核对参考样本逐字稿 `reference.txt`、真人对照稿 `target.txt` 和同稿的花生配音 `baseline.wav`。本机 Qwen 按换行分段，云端合并为一段。真人对照音频 `human.wav` 仅用于本地播放。
+3. `pnpm videos voice local` 从 `runtime/venv` 调用官方 qwen-tts，离线读取 `runtime/model` 中的 Qwen3-TTS-12Hz-0.6B-Base 和 speech_tokenizer。Windows 本机使用 Python 3.12、qwen-tts 0.1.1、PyTorch 和 torchaudio 2.8.0+cu128。换机需重新准备本机依赖与权重。
+4. 核对样本、文稿和价格并获得授权后，运行 `pnpm videos voice cloud --confirm`。向百炼发送 `reference.wav` 和测试文字，依次生成 Qwen Audio 3.1 Plus、CosyVoice 3.5 Plus 和 Flash。可在 cloud 后指定单个模型 ID。复用音色与已完成的音频，异常中断前未收到创建结果时先查云端音色。按各模型实际时长校准语速，在 `private/rate.json` 按模型 ID 设定倍率，默认从 1.4 开始。
+5. 核对完整度和节奏后用 `pnpm videos voice build` 生成独立的 `rounds/<轮次>/盲测.html`。统一响度并保留原始语速。每次重新随机排序，保留旧轮次。评分后导出 JSON，按轮次对应 `private/answers/` 的答案揭晓。
+
 ## Git 与验证
 
 在其他设备克隆仓库后，先用 `show` 查看记录，再登录同一花生账号并执行 `sync`。不要清空整个 `.projects`。本目录内的工具和项目记录随 Git 保存。

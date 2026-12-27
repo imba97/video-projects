@@ -38,6 +38,8 @@
 
 本期由花生提供配音和字幕，本地制作画面和合成。见[逐镜总览](../../.projects/hobo/previews/local/hobo-full-v1-review.jpg)。三组操作用隔离 Linux 测试账号和示例仓库重新实测。画面采用终端输出节选重绘，蓝色 A 是普通 SSH，橙色 B 是 Hobo。B 拉取代码，A 修改 README、提交并验签。
 
+本人已确认[4 号音色完整口播试听](../../.projects/hobo/previews/voice/flash04-hobo/完整口播试听.html)通过，另存[分章音频](../../.projects/hobo/previews/voice/flash04-hobo/Hobo-04.m4a)。定稿 52 段使用 CosyVoice 3.5 Flash 参考录音 02，1.2 倍直接生成，未额外降噪或增强人声，时长 6 分 12.933 秒。已审 V1 的音轨和时间轴保持原样。
+
 用通用命令 `pnpm videos backup hobo` 生成 ZIP 和校验文件，供本人上传飞牛 NAS。只询价过花生素材库，未上传备份。
 
 出差用的轻薄本是另一台电脑。合盖用示意动画，强调已经独立运行的后台任务。如后续改用真实 Codex 演示，先在轻薄本复核对应操作。[早期三镜](../../.projects/hobo/previews/motion/preview.mp4)保留作视觉参考。
