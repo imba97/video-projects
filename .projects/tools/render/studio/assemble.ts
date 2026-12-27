@@ -12,7 +12,7 @@ export function assemble(plan: Plan, files: string[], destination: string) {
   assert(files.length === scenes.length && files.length > 0, '合成必须包含全部分镜')
   const frames = scenes.reduce((sum, shot) => sum + shot.frames, 0)
   const list = join(directory, `${randomUUID()}.txt`)
-  const target = join(destination, `${profile}-${new Date().toISOString().replace(/[-:.]/g, '')}.mp4`)
+  const target = join(destination, `${profile}-${new Date().toISOString().replace(/[-:.]/g, '')}-${randomUUID().slice(0, 8)}.mp4`)
   const pending = join(directory, `${randomUUID()}.mp4`)
   mkdirSync(destination, { recursive: true })
   try {

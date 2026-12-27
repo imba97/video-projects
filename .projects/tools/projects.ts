@@ -1,10 +1,11 @@
 import type { Inventory, Run } from './huasheng.ts'
 import type { Entry, Workspace } from './workspace.ts'
 import { existsSync, readdirSync } from 'node:fs'
-import { label, safePath, writeJson, writeText } from './files.ts'
+import { label, safePath } from './files.ts'
 import { catalog, listing } from './huasheng.ts'
 import { Materials } from './materials.ts'
 import { checkedSnapshot, snapshot } from './snapshot.ts'
+import { RecordBatch } from './transaction.ts'
 
 export function show(workspace: Workspace, entry: Entry) {
   workspace.memory(entry)
@@ -73,31 +74,61 @@ export function status(workspace: Workspace, run: Run) {
   inspectDirectories(workspace)
 }
 
-export function syncOne(workspace: Workspace, entry: Entry, remote?: { run: Run, items: Inventory }, pid = entry.pid) {
+interface Remote { run: Run, items: Inventory }
+
+function prepare(workspace: Workspace, batch: RecordBatch, entry: Entry, remote?: Remote, pid = entry.pid) {
+  const memoryPath = workspace.memoryPath(entry)
+  const materialPath = workspace.record(entry, 'materials.json')
+  batch.watch(memoryPath)
+  batch.watch(materialPath)
   workspace.verifyPid(entry, pid)
   const memory = workspace.memory(entry, pid)
   const assets = new Materials(workspace, entry)
   if (remote) {
     assets.refresh(remote.items)
     if (pid !== '-') {
-      const { project, clips } = snapshot(remote.run, pid)
-      const state = label(project.state)
       const projectPath = workspace.record(entry, 'project.json')
       const clipsPath = workspace.record(entry, 'clips.json')
+      batch.watch(projectPath)
+      batch.watch(clipsPath)
+      const { project, clips } = snapshot(remote.run, pid)
+      const state = label(project.state)
       // 先核对两个快照，有冲突时保留整组记录。
       const nextProject = checkedSnapshot(projectPath, project)
       const nextClips = clips && checkedSnapshot(clipsPath, clips)
-      writeJson(projectPath, nextProject)
+      batch.json(projectPath, nextProject)
       if (nextClips)
-        writeJson(clipsPath, nextClips)
+        batch.json(clipsPath, nextClips)
       entry.pid = pid
       entry.state = state
     }
   }
-  assets.save()
-  writeText(workspace.memoryPath(entry), memory)
-  workspace.save()
-  console.log(entry.path, entry.pid, entry.state, assets.summary())
+  batch.json(materialPath, { assets: assets.assets })
+  batch.set(memoryPath, memory)
+  return assets.summary()
+}
+
+function syncBatch(workspace: Workspace, entries: Entry[], remote?: Remote, pid?: string) {
+  const batch = new RecordBatch()
+  workspace.checkIndex()
+  batch.watch(workspace.index)
+  const previous = entries.map(({ pid, state }) => ({ pid, state }))
+  let summaries: string[]
+  try {
+    summaries = entries.map(entry => prepare(workspace, batch, entry, remote, pid))
+    batch.set(workspace.index, workspace.indexText())
+    batch.commit()
+    workspace.acceptIndex()
+  }
+  catch (error) {
+    entries.forEach((entry, i) => Object.assign(entry, previous[i]))
+    throw error
+  }
+  entries.forEach((entry, i) => console.log(entry.path, entry.pid, entry.state, summaries[i]))
+}
+
+export function syncOne(workspace: Workspace, entry: Entry, remote?: Remote, pid?: string) {
+  syncBatch(workspace, [entry], remote, pid)
 }
 
 export function sync(workspace: Workspace, path?: string, run?: Run, pid?: string) {
@@ -113,6 +144,5 @@ export function sync(workspace: Workspace, path?: string, run?: Run, pid?: strin
     return
   }
   const remote = run && { run, items: catalog(run).items }
-  for (const entry of entries)
-    syncOne(workspace, entry, remote, pid)
+  syncBatch(workspace, entries, remote, pid)
 }

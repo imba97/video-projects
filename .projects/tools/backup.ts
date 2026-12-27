@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { copyFileSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import process from 'node:process'
-import { safePath, writeText } from './files.ts'
+import { readText, safePath, writeText } from './files.ts'
 import { fileHash, Materials } from './materials.ts'
 
 function select(root: string, folder: string, pattern: RegExp, recursive = false): string[] {
@@ -43,6 +43,7 @@ export function backupFiles(workspace: Workspace, entry: Entry) {
     ...Array.from(materials.local.keys(), path => `${project}/${path}`),
     ...select(root, record, /^(?:(?:资料|文稿|分镜|投稿)\.md|(?:project|clips|materials)\.json)$/),
     ...select(root, `${record}/scenes`, /\.ts$/, true),
+    ...select(root, `${record}/previews/local`, /^versions\.json$/),
     ...select(root, `${record}/previews/terminal`, /^(?!timeline\.json$)[\w-]+\.json$/),
     ...select(root, `${record}/previews`, /(?:\.(?:mp4|mov|m4a|mp3|wav|flac|srt|ass|vtt|png|jpg|webp)|^timeline\.(?:json|csv))$/i, true),
   ]
@@ -61,6 +62,19 @@ function instructions(entry: Entry) {
 
 内含未发布的创作资料，请保存在私人目录。
 `
+}
+
+export function verifyArchive(zip: string, expected: string[], directory: string, tar: string) {
+  const dest = mkdtempSync(join(directory, 'verify-'))
+  try {
+    execFileSync(tar, ['-xf', zip, '-C', dest], { stdio: 'inherit' })
+    assert.equal(readText(join(dest, 'SHA256SUMS.txt')), `${expected.join('\n')}\n`, '归档清单不一致')
+    for (const line of expected) {
+      const path = line.slice(66)
+      assert.equal(fileHash(safePath(dest, path)), line.slice(0, 64), `备份内容不一致：${path}`)
+    }
+  }
+  finally { rmSync(dest, { recursive: true, force: true }) }
 }
 
 export function backup(workspace: Workspace, entry: Entry) {
@@ -84,7 +98,8 @@ export function backup(workspace: Workspace, entry: Entry) {
   const name = `${entry.path.replaceAll('/', '-')}-${new Date().toISOString().replace(/[-:.]/g, '')}`
   const out = workspace.record(entry, `exports/${name}`)
   const zip = join(out, `${name}.zip`)
-  const pending = `${meta}.zip`
+  const staging = mkdtempSync(join(cache, 'archive-'))
+  const pending = join(staging, `${name}.zip`)
   try {
     // Windows tar 的 -T 清单依赖本机编码。让 tar 直接遍历临时目录，兼容中文和大量文件。
     for (const path of files) {
@@ -108,14 +123,16 @@ export function backup(workspace: Workspace, entry: Entry) {
       'zip:hdrcharset=UTF-8',
       '.',
     ], { cwd: meta, stdio: 'inherit' })
-    mkdirSync(out, { recursive: true })
-    renameSync(pending, zip)
+    verifyArchive(pending, sums, cache, tar)
+    const digest = fileHash(pending)
+    writeText(`${pending}.sha256`, `${digest}  ${name}.zip\n`)
+    mkdirSync(workspace.record(entry, 'exports'), { recursive: true })
+    assert(!existsSync(out), '备份目录已存在')
+    renameSync(staging, out)
+    console.log(`${zip}\n已解压校验 ${files.length + 3} 份文件 · ${statSync(zip).size} bytes\nSHA-256 ${digest}`)
   }
   finally {
     rmSync(meta, { recursive: true, force: true })
-    rmSync(pending, { force: true })
+    rmSync(staging, { recursive: true, force: true })
   }
-  const digest = fileHash(zip)
-  writeText(`${zip}.sha256`, `${digest}  ${name}.zip\n`)
-  console.log(`${zip}\n${files.length + 3} files · ${statSync(zip).size} bytes\nSHA-256 ${digest}`)
 }

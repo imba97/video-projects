@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+import process from 'node:process'
 import { it } from 'node:test'
-import { backupFiles } from '../backup.ts'
+import { backupFiles, verifyArchive } from '../backup.ts'
 import { writeText } from '../files.ts'
+import { fileHash } from '../materials.ts'
 import { Workspace } from '../workspace.ts'
 import { fixture } from './fixture.ts'
 
@@ -34,4 +38,29 @@ it('系列备份只恢复当前集和父级索引，跳过其余项目、缓存�
   const restored = new Workspace(root)
   assert.deepEqual(restored.get('漫游/第一集'), entry)
   assert.equal(restored.entries.size, 2)
+})
+it('真实 ZIP 解压后逐项复算，拒绝清单与压缩内容不符', (t) => {
+  const { root } = fixture(t)
+  const tar = process.platform === 'win32'
+    ? 'tar.exe'
+    : 'bsdtar'
+  const dir = join(root, 'source')
+  mkdirSync(dir)
+  const file = join(dir, '文稿.md')
+  const zip = join(root, 'test.zip')
+  writeText(file, 'before')
+  const sums = [`${fileHash(file)}  文稿.md`]
+  writeText(join(dir, 'SHA256SUMS.txt'), `${sums[0]}\n`)
+  const pack = () => execFileSync(tar, [
+    '-acf',
+    zip,
+    '--options',
+    'zip:hdrcharset=UTF-8',
+    '.',
+  ], { cwd: dir })
+  pack()
+  verifyArchive(zip, sums, root, tar)
+  writeText(file, 'after')
+  pack()
+  assert.throws(() => verifyArchive(zip, sums, root, tar), /内容不一致/)
 })

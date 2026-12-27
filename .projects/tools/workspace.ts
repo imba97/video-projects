@@ -30,7 +30,8 @@ export class Workspace {
   readonly entries = new Map<string, Entry>()
   readonly projects: string
   readonly mirror: string
-  private index: string
+  readonly index: string
+  private loadedIndex: string
   private prefix: string
   private suffix: string
   private header: string[]
@@ -40,6 +41,7 @@ export class Workspace {
     this.mirror = safePath(root, '.projects')
     this.index = safePath(root, 'AGENTS.md')
     const text = readText(this.index)
+    this.loadedIndex = text
     const [prefix, rest, duplicate] = text.split(START)
     if (!rest || duplicate !== undefined || text.split(END).length !== 2 || !rest.includes(END))
       throw new Error('总索引边界缺失或重复')
@@ -90,7 +92,7 @@ export class Workspace {
     }
   }
 
-  save() {
+  indexText() {
     const rows = Array.from(this.entries.values(), row)
     const table = [
       START,
@@ -98,7 +100,21 @@ export class Workspace {
       ...rows,
       END,
     ].join('\n')
-    writeText(this.index, this.prefix + table + this.suffix)
+    return this.prefix + table + this.suffix
+  }
+
+  acceptIndex() { this.loadedIndex = this.indexText() }
+
+  checkIndex() {
+    if (readText(this.index) !== this.loadedIndex)
+      throw new Error('总索引已被修改，请重新读取')
+  }
+
+  save() {
+    this.checkIndex()
+    const next = this.indexText()
+    writeText(this.index, next)
+    this.loadedIndex = next
   }
 
   snapshot(entry: Entry) {

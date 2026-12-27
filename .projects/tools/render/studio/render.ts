@@ -1,4 +1,3 @@
-import type { Browser } from 'playwright-core'
 import type { Plan } from './plan.ts'
 import type { Profile, Segment } from './timeline.ts'
 import { strict as assert } from 'node:assert'
@@ -12,6 +11,7 @@ import { readText, writeText } from '../../files.ts'
 import { fileHash } from '../../materials.ts'
 import { encoding } from '../video.ts'
 import { encode } from './encode.ts'
+import { fontSignature } from './environment.ts'
 import { bundle, rendererFile, sceneKey } from './plan.ts'
 import { profiles } from './timeline.ts'
 
@@ -66,13 +66,19 @@ export async function render(plan: Plan, options: Options) {
     ? 15
     : 21)
   const version = execFileSync('ffmpeg', ['-version'], { encoding: 'utf8', windowsHide: true }).split('\n')[0]
+  const fonts = fontSignature()
+  const browser = await chromium.launch({
+    channel: process.env.CHROME_PATH ? undefined : 'chrome',
+    executablePath: process.env.CHROME_PATH,
+  })
   const settings = JSON.stringify([
+    browser.version(),
+    fonts,
     codec,
     version,
     plan.revision,
     process.env.CHROME_PATH ?? 'chrome',
   ])
-  let browser: Browser | undefined
   const files: string[] = []
   try {
     for (const shot of selected) {
@@ -83,10 +89,6 @@ export async function render(plan: Plan, options: Options) {
         console.log(shot.id, '复用', file)
       }
       else {
-        browser ??= await chromium.launch({
-          channel: process.env.CHROME_PATH ? undefined : 'chrome',
-          executablePath: process.env.CHROME_PATH,
-        })
         const pending = join(directory, `${randomUUID()}.mp4`)
         try {
           const code = ['window.painters={};', source, engine].join('\n')
@@ -106,6 +108,6 @@ export async function render(plan: Plan, options: Options) {
     return files
   }
   finally {
-    await browser?.close()
+    await browser.close()
   }
 }

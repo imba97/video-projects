@@ -35,9 +35,14 @@ Git 不会恢复媒体文件。花生的素材库、编辑时的上传和 Flow �
 | `pnpm videos render <项目路径> [参数]` | 已有项目执行 `scenes/render.ts` 或 `scenes/index.ts`，启用框架后按镜缓存 |
 | `pnpm videos assemble <项目路径>` | 已有项目执行 `scenes/assemble.ts`，启用框架后先补齐缺失和变更的镜头再合成 |
 | `pnpm videos cover <项目路径>` | 执行 `scenes/cover.ts` 生成封面 |
+| `pnpm videos versions <项目路径> [文件名] [--mark reviewed或final]` | 列出本地版本。人工审片后标记 reviewed，选定同一份已审文件后再标记 final |
 | `pnpm videos backup <项目路径>` | 将 ZIP 和对应的 .sha256 写入该项目的 `exports/`，由本人上传飞牛 NAS |
 
-备份使用 Windows 自带的 tar.exe，其他平台需要 bsdtar。打包本机项目素材、项目及所属系列记忆、创作文档与记录、源码和依赖清单、预览目录里的常用媒体和时间轴。排除缓存、历史备份和其他项目。仅在花生的素材保留引用。解压到新目录后，先阅读 RESTORE.md，按 SHA256SUMS.txt 校验。根索引是单项目快照，避免覆盖工作区总索引。
+文件名相对 `previews/local/`，例如 `pnpm videos versions hobo hobo-full-v1.mp4 --mark reviewed`。标记保存在同目录的 versions.json，随备份归档。文件内容变化后旧标记失效，定稿不会自动发布。新合成使用独立文件名。
+
+扫描与同步先准备整批记录，遇到冲突中止，写入报错时逆序回滚。可重建缓存不参与回滚。避免同时写入或强制退出进程。
+
+备份先在本机临时解压，逐个核对摘要后才移到导出目录。需为压缩包和解压后的文件留出空间。备份使用 Windows 自带的 tar.exe，其他平台需要 bsdtar。打包本机项目素材、项目及所属系列记忆、创作文档与记录、源码和依赖清单、预览目录里的常用媒体和时间轴。排除缓存、历史备份和其他项目。仅在花生的素材保留引用。解压到新目录后，先阅读 RESTORE.md，按 SHA256SUMS.txt 校验。根索引是单项目快照，避免覆盖工作区总索引。
 
 ## 本地分镜框架
 
@@ -99,7 +104,7 @@ export default draw
 
 默认 1080p、30 fps，正式画面通过 PNG 二进制帧送入 FFmpeg。上述命令加 `--draft` 可使用 720p、15 fps，草稿及其合成只进入 `.cache/studio/draft/`。正式镜头缓存位于 `.cache/studio/final/`。离线预览内含私人音频与画面，只在本机审看。
 
-按每镜打包结果、绘制引擎、展开后的镜内数据与素材、编码配置和档位判断是否复用，再核对文件哈希。替换音轨时重新合成，只有影响画面的改动需要重绘。更换字体或浏览器版本后调整 `studio.ts` 中的 `revision`，或给 render、assemble 加 `--force`。解码成功后仍须人工审片。
+按每镜打包结果、绘制引擎、展开后的镜内数据与素材、编码配置和档位判断是否复用，再核对文件哈希。替换音轨时重新合成，只有影响画面的改动需要重绘。自动计入实际浏览器版本及常用系统字体目录的文件元数据。使用额外字体目录或外部绘图资源时调整 `studio.ts` 中的 `revision`，或给 render、assemble 加 `--force`。解码成功后仍须人工审片。
 
 ### asciinema 终端回放
 

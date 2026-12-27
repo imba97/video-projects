@@ -9,6 +9,7 @@ import { library } from './library.ts'
 import { Materials } from './materials.ts'
 import { show, status, sync, syncOne } from './projects.ts'
 import { link, send } from './transfer.ts'
+import { versions } from './versions.ts'
 import { Workspace } from './workspace.ts'
 
 const workspace = new Workspace(resolve(import.meta.dirname, '../..'))
@@ -69,6 +70,11 @@ cli.command('upload <path> <file>')
       throw new Error('请填写非负整数积分')
     send(hs, materials(path), file, options.folder, Number(options.approveCredits))
   })
+
+cli.command('versions <path> [file]')
+  .description('查看本地 MP4 或按文件内容标记已审和定稿版本')
+  .addOption(new Option('--mark <state>', '人工审片后标记').choices(['reviewed', 'final']))
+  .action((path, file, options) => { versions(workspace, workspace.get(path), file, options.mark) })
 
 cli.command('backup <path>')
   .description('在项目的 exports 中生成本地 ZIP 和校验文件')
