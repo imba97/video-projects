@@ -1,0 +1,14 @@
+{
+  "platforms": {
+    "bilibili": {
+      "account": "default",
+      "options": {
+        "category": 231,
+        "humanType2": 1010,
+        "original": true,
+        "noReprint": true
+      }
+    }
+  },
+  "history": []
+}

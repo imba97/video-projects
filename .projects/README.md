@@ -26,6 +26,71 @@
 
 Git 不会恢复媒体文件。花生的素材库、编辑时的上传和 Flow 附件彼此有区别。现有 CLI 未提供完整工程打包还原命令，不能保证每个上传文件都能按原始字节取回。重要素材保留独立备份。
 
+## 视频分发
+
+分发走 HTTP API，使用 Node.js 24+、pnpm、Sharp 和 FFprobe，无需 Chrome、Playwright 会话或桌面。成片渲染仍沿用原工具。当前适配器支持 B 站原创稿件。以下命令在仓库根目录执行，项目路径也可用 `系列/单集`。
+
+### B 站扫码登录
+
+分发直接调用 B 站 Web API，无需申请应用。网页端接口可能随平台更新而变化。若要求额外验证，请本人在官方客户端处理后再核对账号。
+
+1. 在可信设备执行 `pnpm videos dist login bilibili`，用哔哩哔哩 App 扫终端二维码并确认。若终端显示不全，可加 `--qr-file`，打开打印出的临时图片，命令正常结束后自动移除。二维码过期可重新运行。
+2. 用 `pnpm videos dist accounts` 核对 UID 和昵称，用 `pnpm videos dist categories bilibili` 查询二级分区。默认账号别名为 `default`。另一账号在登录和各操作中均加 `--account second`。同一别名拒绝覆盖为另一 UID。
+3. 会话在 `.projects/library/.cache/distribution/bilibili/<账号别名>/web-session.json`，只含扫码时取得的必要 Cookie。会话可用于操作账号，不要分享文件或截图，不上传至普通工件、Git 或备份。
+4. CI 使用 `CI=true`，将该文件的 JSON 内容作为受保护的 Secret 注入 `BILIBILI_SESSION`。指定 `--account second` 时改用 `BILIBILI_SESSION_SECOND`。别名转大写，短横线编码为 `_0`，下划线编码为 `_1`。CI 不读取本机文件或 .env，不会等待扫码。会话失效时在可信设备重新扫码并更新 Secret。
+5. 本机也能通过环境变量或 .env 提供会话，优先于缓存。需要重新扫码时先移除对应变量。旧浏览器配置不会被读取。
+
+### 准备稿件
+
+1. 在 `previews/local/` 审片，用 `pnpm videos versions hobo 成片.mp4 --mark reviewed` 标记后再用同一文件执行 `--mark final`。上传时复算定稿和封面哈希。
+2. 参考 [Hobo 投稿资料](hobo/投稿.md)。在 `投稿.md` 首个二级标题前填写一个 `[封面](相对路径)`，指向项目素材目录的 16:9 JPG 或 PNG，最低 960×600，最大 5 MB。只读取 `## 标题`、`## 简介`、`## 标签`，标签可用顿号、逗号或换行分隔。章节、置顶评论和私人备注不自动上传。
+3. 在同级 `distribution.json` 填写二级分区的数字 ID 或唯一全名。以下 ID 仅作示例。可按平台覆盖标题、简介和标签。工具按标题最多 80 字、简介最多 2000 字、1 到 10 个标签预检。超限时主动改稿，工具不会自动截断。
+
+```json
+{
+  "platforms": {
+    "bilibili": {
+      "account": "default",
+      "options": { "category": 231, "original": true, "noReprint": true }
+    }
+  },
+  "history": []
+}
+```
+
+### 上传、存草稿、发布和编辑
+
+系列可在 `.projects/<系列>/distribution.json` 的 `platforms.bilibili.options` 记录共用的创作声明 `creationStatementId` 和合集 `seasonId`，均填数字 ID。同一账号别名下各期自动继承，单集参数优先。标题、简介、标签和投稿历史由单集独立维护。参考[视频工作流迭代的系列配置](video-workflow/distribution.json)。
+
+如需在定稿前试传，先用 `pnpm videos dist check hobo --preview hobo-full-v1.mp4` 核对，再将 `check` 换成 `upload`。文件名取自本项目的 `previews/local/`。这会真实上传视频和封面，记录保存在私有缓存 `trial.json`。试传不建草稿、不产生发布确认值、不改审片状态。定稿后正常执行 `upload`，账号、视频、封面和分区都相同时可复用试传素材。若平台已清理文件，请核实后用 `--replace` 重新上传。
+
+要在 [B 站草稿箱](https://member.bilibili.com/platform/upload-manager/article?group=draft)检查试传结果，执行 `pnpm videos dist draft hobo --preview hobo-full-v1.mp4`。定稿上传后可用 `pnpm videos dist draft hobo`。命令复用对应版本的上传回执，核对账号、素材和分区，保存后回查草稿。已有相同视频时只核对，不覆盖网页上的编辑。同名冲突、旧回执缺少 CID 或结果不明时先检查创作中心。存草稿不送审、不定时、不发布。后续通过 CLI 投稿仍以本地文案和上传回执为准，请先核对网页上的改动。
+
+```sh
+pnpm videos dist check hobo
+pnpm videos dist upload hobo
+pnpm videos dist publish hobo --confirm "$APPROVED_UPLOAD_HASH"
+pnpm videos dist status hobo
+pnpm videos dist edit hobo --fields title,description
+pnpm videos dist edit hobo --fields title,description --confirm "$APPROVED_EDIT_HASH"
+```
+
+- `check` 只做本地检查。`upload` 真实上传封面和视频，按 B 站返回的分片大小上传到 UPOS，全部成功才合片，输出 JSON 后退出。再次执行复用同一份待投稿记录。仅在确认上传记录过期或需要替换时加 `--replace`。
+- `publish` 使用本次 upload 的 `confirm` 值。收到 BV 号表示已提交。用 `status` 回查审核状态，可加 `--id BV号`。若提交后回执丢失，先核对创作中心，确认对应稿件后用 `status hobo --id BV号 --link` 补登最近一次缺号记录。
+- `edit` 默认预览最近一次投稿，也可以加 `--id BV号`。默认字段为 `title,description`，还支持 `tags,category,noReprint,cover`。先看 before/after，再将本次 confirm 传给相同命令。只有选了 cover 才会读封面，确认后才上传。修改时重新检查线上值，保留其他字段。编辑保留视频分 P，修改简介时按纯文本覆盖，请先核对原有富文本。提交后用 status 复核。
+
+### CI 任务交接
+
+- 使用 `pnpm install --frozen-lockfile`，以 `pnpm --silent videos dist ...` 执行分发命令并解析标准输出的 JSON。错误会返回非零退出码。授权引导只在本机执行。
+- 上传任务需恢复定稿文件、`versions.json`、封面和项目记录。将 `.projects/<项目>/.cache/distribution/bilibili/<账号>/pending.json` 放在限权的临时存储中，包含已上传的视频文件标识和封面地址，禁止公开归档、打印或提交。只传递该文件，不复制整个缓存。
+- 发布任务使用同一版项目记录和待投稿文件。在 CI 中如果没有恢复 `versions.json`，无需下载视频和封面。若有该文件，工具将再次检查本地定稿和封面。编辑任务也无需视频。
+- 将发布与修改放在受保护的审批阶段，核对账号、内容、确认值。不要将上一步输出直接作为发布授权。避免在未受信任的分支或合并请求中注入凭据。
+- 同一账号的写入任务串行执行。跨机器的任务须在运行前恢复最新 `distribution.json` 并在成功或失败时持久化更新。本机锁不跨 CI 节点。出现未知回执时先核实，禁止自动重投。
+
+### 新增平台
+
+在 [adapters](tools/distribution/adapters/) 内按平台建目录，实现 [DistributionAdapter](tools/distribution/types.ts)，按能力分文件，由平台 `index.ts` 组合。在 [adapters/index.ts](tools/distribution/adapters/index.ts) 导出并加入 [registry.ts](tools/distribution/registry.ts)。通过上下文注入 HTTP 请求函数，测试用本地响应覆盖网络交互。
+
 ## 本地制作和备份
 
 所有项目共用 `pnpm videos`，项目路径作为参数传入。新项目按需在自己的 `scenes/` 放入口，根目录无需登记新命令。

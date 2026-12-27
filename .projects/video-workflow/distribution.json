@@ -1,0 +1,11 @@
+{
+  "platforms": {
+    "bilibili": {
+      "account": "default",
+      "options": {
+        "creationStatementId": 1,
+        "seasonId": 9913973
+      }
+    }
+  }
+}

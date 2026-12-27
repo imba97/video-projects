@@ -29,6 +29,7 @@ node_modules/
 !/.projects/*/分镜.md
 !/.projects/*/资料.md
 !/.projects/*/投稿.md
+!/.projects/*/distribution.json
 !/.projects/*/*/project.json
 !/.projects/*/*/materials.json
 !/.projects/*/*/clips.json
@@ -36,6 +37,7 @@ node_modules/
 !/.projects/*/*/分镜.md
 !/.projects/*/*/资料.md
 !/.projects/*/*/投稿.md
+!/.projects/*/*/distribution.json
 
 # Keep generated output private even if it has a record's filename.
 /.projects/**/.cache/

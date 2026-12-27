@@ -4,6 +4,7 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import { Command, Option } from 'commander'
 import { backup } from './backup.ts'
+import { registerDistribution } from './distribution/index.ts'
 import { hs } from './huasheng.ts'
 import { library } from './library.ts'
 import { Materials } from './materials.ts'
@@ -17,6 +18,7 @@ const workspace = new Workspace(resolve(import.meta.dirname, '../..'))
 const cli = new Command().name('pnpm videos').description('花生视频项目和素材记录。路径相对 projects/，也可带 projects/ 前缀。')
 
 registerVoice(cli)
+registerDistribution(cli, workspace)
 
 cli.command('status')
   .description('只读盘点花生项目和素材，显示未关联项目')

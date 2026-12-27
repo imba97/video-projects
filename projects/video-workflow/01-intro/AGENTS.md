@@ -1,6 +1,6 @@
 # 做一个视频工作流
 
-- 别名：视频工作流迭代第 1 期、视频工作流第一期、01-intro
+- 别名：【01】做一个视频工作流、视频工作流迭代第 1 期、视频工作流第一期、01-intro
 - 所属系列：[视频工作流迭代](../AGENTS.md)
 - 期数：01
 - 花生 PID：-
@@ -23,6 +23,8 @@
 - 不展开语速数值、单镜时间换算、尾音调试等细节。前两期只作制作案例，不展开讲两个软件本身的用法。
 
 ## 决定与进度
+
+已只读核对 imba久期在 [B 站创作中心草稿箱](https://member.bilibili.com/platform/upload-manager/article?group=draft)修改的表单。[投稿文案](../../../.projects/video-workflow/01-intro/投稿.md)沿用「【01】做一个视频工作流」和用户改写的简介。本期网页分区为「知识」（`human_type2 = 1010`），[分发配置](../../../.projects/video-workflow/01-intro/distribution.json)同时保留草稿的旧字段 `tid = 231`。创作声明和合集见[系列约定](../AGENTS.md#b-站投稿)。草稿列表时长仍返回 0。公开投稿需另行确认。
 
 用户授权无人值守完成本期。按[口播稿](../../../.projects/video-workflow/01-intro/文稿.md)和[分镜记录](../../../.projects/video-workflow/01-intro/分镜.md)完成 56 段、26 镜。用本人 4 号音色和 CosyVoice 3.5 Flash 配音，按实际时间制作画面，本地合成，无配乐。没有新建花生项目。
 

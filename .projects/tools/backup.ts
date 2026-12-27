@@ -39,16 +39,20 @@ export function backupFiles(workspace: Workspace, entry: Entry) {
     '.gitignore',
     ...select(root, '.projects/tools', /\.ts$/),
     ...select(root, '.projects/tools/render', /\.ts$/, true),
+    ...select(root, '.projects/tools/distribution', /\.ts$/, true),
+    ...select(root, '.projects/tools/voice', /\.ts$/, true),
     `${project}/AGENTS.md`,
     ...Array.from(materials.local.keys(), path => `${project}/${path}`),
-    ...select(root, record, /^(?:(?:资料|文稿|分镜|投稿)\.md|(?:project|clips|materials)\.json)$/),
+    ...select(root, record, /^(?:(?:资料|文稿|分镜|投稿)\.md|(?:project|clips|materials|distribution)\.json)$/),
     ...select(root, `${record}/scenes`, /\.ts$/, true),
     ...select(root, `${record}/previews/local`, /^versions\.json$/),
     ...select(root, `${record}/previews/terminal`, /^(?!timeline\.json$)[\w-]+\.json$/),
     ...select(root, `${record}/previews`, /(?:\.(?:mp4|mov|m4a|mp3|wav|flac|srt|ass|vtt|png|jpg|webp)|^timeline\.(?:json|csv))$/i, true),
   ]
-  if (entry.path.includes('/'))
-    files.push(`projects/${entry.path.split('/')[0]}/AGENTS.md`)
+  if (entry.path.includes('/')) {
+    const series = entry.path.split('/')[0]
+    files.push(`projects/${series}/AGENTS.md`, ...select(root, `.projects/${series}`, /^distribution\.json$/))
+  }
   return files
 }
 

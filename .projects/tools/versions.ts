@@ -14,6 +14,17 @@ interface Register {
   final?: Mark
 }
 
+export function finalVideo(workspace: Workspace, entry: Entry) {
+  const dir = workspace.record(entry, 'previews/local')
+  const data = readJson<Register>(safePath(dir, 'versions.json'), { reviewed: [] })
+  const mark = data.final
+  assert(mark && data.reviewed.some(r => r.file === mark.file && r.sha256 === mark.sha256), '没有已审定稿，请先用 versions 标记 reviewed 和 final')
+  assert(/^[^/\\:]+\.mp4$/i.test(mark.file), '定稿必须是 previews/local 下的 MP4')
+  const video = safePath(dir, mark.file)
+  assert(existsSync(video) && fileHash(video) === mark.sha256, '定稿缺失或内容已变，请重新审片')
+  return { video, sha256: mark.sha256 }
+}
+
 export function versions(workspace: Workspace, entry: Entry, file?: string, mark?: string) {
   workspace.memory(entry)
   const dir = workspace.record(entry, 'previews/local')
