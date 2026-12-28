@@ -13,7 +13,7 @@
 | Hobo | hobo-rs | 项目 | - | projects/hobo | 本地 V1 已审片，未发布 |
 | 视频工作流迭代 | 视频工作流、video-workflow | 系列 | - | projects/video-workflow | - |
 | 做一个视频工作流 | 【01】做一个视频工作流、视频工作流迭代第 1 期、视频工作流第一期、01-intro | 项目 | 视频工作流迭代 | projects/video-workflow/01-intro | B 站已存草稿，抖音已在 Chrome 暂存，均未投稿 |
-| 视频工作流又改了哪些地方？ | 【02】视频工作流又改了哪些地方？、视频工作流迭代第 2 期、视频工作流第二期、02-narration | 项目 | 视频工作流迭代 | projects/video-workflow/02-narration | 关键节点大纲，标题暂定 |
+| 人声克隆更好了 | 【02】人声克隆更好了、视频工作流又改了哪些地方？、【02】视频工作流又改了哪些地方？、视频工作流迭代第 2 期、视频工作流第二期、02-narration | 项目 | 视频工作流迭代 | projects/video-workflow/02-narration | 已定开场换声方案，标题暂定 |
 <!-- projects:end -->
 
 ## 全局创作偏好
