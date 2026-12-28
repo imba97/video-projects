@@ -9,6 +9,7 @@ import { narration, speaker, voiceConfig } from './config.ts'
 import { interpreter, localVoice } from './local.ts'
 import { cached, generateSpeech, planSpeech } from './minimax.ts'
 import { pullVoiceEnv } from './pull.ts'
+import { joinSegments, planSegments } from './segments.ts'
 import { session } from './session.ts'
 
 const root = resolve(import.meta.dirname, '../../..')
@@ -23,14 +24,40 @@ function fingerprint(data: string | Uint8Array) {
   return createHash('sha256').update(data).digest('hex').slice(0, 24)
 }
 
-async function speak(input: string, options: { rate?: string, confirm?: boolean }) {
+async function speak(input: string, options: { rate?: string, confirm?: boolean, split?: boolean, gap?: string }) {
   const config = voiceConfig(root)
   const voice = speaker(config)
   const rate = Number(options.rate ?? config.rate)
   if (!input.endsWith('.txt'))
     throw new Error('请选择只含待朗读文字的 .txt 文件')
   const source = safePath(join(root, '.projects'), input.replaceAll('\\', '/').replace(/^\.projects\//, ''))
-  const text = readText(source).trim().replaceAll('\n', '')
+  const draft = readText(source)
+  if (options.split || options.gap !== undefined) {
+    const job = planSegments(dirname(source), voice, draft, rate, Number(options.gap ?? 0.28))
+    const pending = [
+      ...new Map(job.parts.map(p => [p.path, p])).values(),
+    ].filter(p => !cached(p.path))
+    console.log(narration.model, `${rate} 倍，${job.parts.length} 段，段间 ${job.gap} 秒，待合成 ${pending.length} 段`, job.path)
+    for (const [i, part] of job.parts.entries())
+      console.log(i + 1, part.request.text.length, '字符', part.request.text.slice(0, 14), '…', part.request.text.slice(-12))
+    if (existsSync(job.path) && existsSync(`${job.path}.json`)) {
+      console.log('复用已有拼接', measure(job.path))
+      return
+    }
+    if (!options.confirm) {
+      console.log('未联网，使用 --confirm 生成缺少的段落并拼接')
+      return
+    }
+    for (const part of pending) {
+      if (!config.minimaxKey)
+        throw new Error('请填写根目录 .env.ai 的 MINIMAX_VOICE_API_KEY')
+      await generateSpeech(part, config.minimaxKey)
+    }
+    joinSegments(job)
+    console.log('拼接完成', measure(job.path))
+    return
+  }
+  const text = draft.trim().replaceAll('\n', '')
   const plan = planSpeech(dirname(source), voice, text, rate)
   console.log(narration.model, `${rate} 倍`, '自动情绪', `${text.length} 字符`, plan.path)
   if (cached(plan.path)) {
@@ -89,6 +116,8 @@ export function registerVoice(cli: Command) {
   voice.command('speak <file>')
     .description('用本人 MiniMax Speech 2.8 HD 音色朗读 .projects 下的纯文本，默认仅检查')
     .option('--rate <number>', '本次语速倍率')
+    .option('--split', '按空行分批朗读并合并音频和词级时间戳')
+    .option('--gap <seconds>', '按空行分批并设置段间目标停顿，默认 0.28 秒')
     .option('--confirm', '发送文字并生成配音与词级时间戳')
     .action(speak)
   voice.command('cut <role> <filename> <start> <end>')

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { it } from 'node:test'
+import { voiceSeconds } from '../render/media.ts'
 import { speaker, voiceConfig } from '../voice/config.ts'
 import { cached, generateSpeech, parseSubtitles, planSpeech } from '../voice/minimax.ts'
+import { joinSegments, planSegments } from '../voice/segments.ts'
 import { fixture } from './fixture.ts'
 
 function audio() {
@@ -128,4 +130,58 @@ it('拒绝错误响应、截断音频和无效字幕，不在错误中泄漏敏�
   })), /已保留配音/)
   assert(existsSync(plan.path))
   await assert.rejects(generateSpeech(plan, 'private', async () => assert.fail()), /缓存不完整/)
+})
+
+it('按空行分批，普通换行合并，改变间隔只影响拼接版', (t) => {
+  const { root } = fixture(t)
+  const text = '虽然\r\n我改了一个字，\r\n  \r\n但是还是一样。'
+  const a = planSegments(root, 'demo', text, 1.2)
+  const b = planSegments(root, 'demo', text, 1.2, 0.45)
+  const c = planSegments(root, 'demo', text.replace('一样', '没变'), 1.2)
+  assert.deepEqual(a.parts.map(p => p.request.text), ['虽然我改了一个字，', '但是还是一样。'])
+  assert.deepEqual(a.parts, b.parts)
+  assert.equal(a.parts[0].path, c.parts[0].path)
+  assert.notEqual(a.parts[1].path, c.parts[1].path)
+  assert.notEqual(a.path, b.path)
+  assert.throws(() => planSegments(root, 'demo', text, 1.2, -1))
+  assert.throws(() => planSegments(root, 'demo', '一段\n话', 1.2), /空行/)
+})
+
+it('按实际发声位置修剪接缝，同步偏移句和词的时间戳', (t) => {
+  const { root } = fixture(t)
+  const plan = planSegments(root, 'demo', '你好\n\n你好', 1.2)
+  const path = plan.parts[0].path
+  execFileSync('ffmpeg', [
+    '-v',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    'sine=duration=0.4:sample_rate=32000',
+    '-af',
+    'adelay=300:all=1,apad=pad_dur=0.2',
+    '-f',
+    'wav',
+    path,
+  ])
+  const sentences = parseSubtitles([
+    {
+      ...segment,
+      time_end: 900,
+      timestamped_words: [
+        { word: '你', time_begin: 0, time_end: 100 },
+        { word: '好', time_begin: 100, time_end: 900 },
+      ],
+    },
+  ])
+  writeFileSync(`${path}.json`, JSON.stringify({ sentences, characters: 4 }))
+  joinSegments(plan)
+  const merged = JSON.parse(readFileSync(`${plan.path}.json`, 'utf8'))
+  assert.equal(merged.gap, 0.28)
+  assert.equal(merged.sentences.length, 2)
+  assert.equal(merged.sentences[0].end_time, 760)
+  assert.equal(merged.sentences[1].begin_time, 920)
+  assert.equal(merged.sentences[1].end_time, 1580)
+  assert(merged.sentences[1].words[0].end_time > merged.sentences[1].words[0].begin_time)
+  assert(Math.abs(voiceSeconds(plan.path) - 1.58) < 0.001)
 })
