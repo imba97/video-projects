@@ -1,6 +1,6 @@
 # 视频项目总目录
 
-用户通常在这里开启会话。个人视频使用阿里云百炼配音，在本地制作分镜、合成和审片，收尾打包 ZIP。
+用户通常在这里开启会话。个人视频使用 MiniMax Speech 2.8 HD 配音，在本地制作分镜、合成和审片，收尾打包 ZIP。
 
 ## 项目索引
 
@@ -33,7 +33,7 @@
 | 公共开场白 | “Hello 各位好，我是 imba久期”。可作为视频口播第一句，保留原文写法 |
 | 文案语气和结尾 | 未指定 |
 | 默认头像 | OneDrive 下的 `图片/头像/2.png` |
-| 读稿配音 | 新个人视频默认用百炼 CosyVoice 3.5 Flash（`cosyvoice-v3.5-flash`）本人音色，选用尾音对照 4 号（C 组，参考录音 02「演示操作」），直接按 1.20 倍生成。先试音再剪画面 |
+| 读稿配音 | 新个人视频复用盲测选定的 MiniMax Speech 2.8 HD（`speech-2.8-hd`）本人音色，原生 1.20 倍，情绪自动，音量 1，音调 0。默认不加换气或停顿标记。先试音再剪画面 |
 | 字幕字体、字号、颜色与位置 | 未指定 |
 | 剪辑节奏、转场与配乐 | 未指定 |
 | 品牌视觉与内容禁忌 | 未指定 |
@@ -42,7 +42,7 @@
 
 ### 技术分享与软件演示
 
-- 百炼提供配音和字级时间戳，在本地整理字幕、制作画面、合成及审片。整片制作、合成和审片用 [视频制作](.agents/skills/video-production/SKILL.md)（`$video-production`），局部画面制作和重绘用 [分镜画面制作](.agents/skills/scene-rendering/SKILL.md)（`$scene-rendering`）。
+- MiniMax 提供配音和词级时间戳，在本地整理字幕、制作画面、合成及审片。整片制作、合成和审片用 [视频制作](.agents/skills/video-production/SKILL.md)（`$video-production`），局部画面制作和重绘用 [分镜画面制作](.agents/skills/scene-rendering/SKILL.md)（`$scene-rendering`）。
 - 个人视频已在《做一个视频工作流》试用 `$cinetic-studio`。在拆分镜和审片时按[视频制作中的接入约定](.agents/skills/video-production/SKILL.md#个人视频的动效设计与审片)执行。已有成片和公司项目保持原流程。
 - [本地分镜框架](.projects/README.md#本地分镜框架)使用 Remotion Player 交互预览，正式导出仍由本地绘图和 FFmpeg 完成。画面风格按选题决定。
 - 选材依次考虑自己的操作录屏、项目截图和已有素材、自制示意动画、AI 辅助画面、第三方通用素材。演示真实功能时优先给观众看实际操作，自动匹配的结果要逐镜核对。项目限定只用自有素材时遵守该限制。
@@ -51,7 +51,7 @@
 
 ### 读稿音色核对
 
-个人视频复用[默认配音](.projects/README.md#个人视频配音)。旧参考录音 01 的音色在「一般」收尾处听感不自然，保留作对照。试音时注意连读、尾音和换气。换机运行 `pnpm videos voice pull`，通过 ix env 的个人 `default` 配置恢复根目录 `.env`。通用 `ai` 分组管理 `DASHSCOPE_API_KEY`，项目 `video-projects` 分组管理 `COSYVOICE_VOICE_ID`。两项均不提交到视频仓库。已有项目保留原选项。
+个人视频复用[默认配音](.projects/README.md#个人视频配音)。核对中英文连读、尾音、停顿和专业术语。换机运行 `pnpm videos voice pull`，从个人 `default` 配置恢复配音变量。`ai` 分组的 MiniMax 钱包 Key 放在 `.env.ai`，`video-projects` 分组的已激活音色和配音偏好放在 `.env`。两份文件只保存在本机。已有项目保留已审配音与时间轴。
 
 ## 脚本与开发工具
 

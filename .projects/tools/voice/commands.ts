@@ -1,15 +1,13 @@
 import type { Command } from 'commander'
-import type { Model } from './bailian.ts'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import process from 'node:process'
-import { parseEnv } from 'node:util'
-import { readJson, readText, safePath, writeJson } from '../files.ts'
+import { readText, safePath } from '../files.ts'
 import { voiceSeconds } from '../render/media.ts'
 import { checkReference, convert, measure } from './audio.ts'
-import { Bailian, models } from './bailian.ts'
+import { narration, speaker, voiceConfig } from './config.ts'
 import { interpreter, localVoice } from './local.ts'
+import { cached, generateSpeech, planSpeech } from './minimax.ts'
 import { pullVoiceEnv } from './pull.ts'
 import { session } from './session.ts'
 
@@ -21,58 +19,32 @@ const sample = file('reference.wav')
 const human = file('human.wav')
 const local = 'Qwen3-TTS-12Hz-0.6B-Base'
 
-export const narration = { model: 'cosyvoice-v3.5-flash', rate: 1.2 } as const
-
-function setting(name: string) {
-  const env = join(root, '.env')
-  return (existsSync(env) && parseEnv(readText(env))[name]?.trim()) || process.env[name]?.trim()
-}
-
-function key() {
-  return setting('DASHSCOPE_API_KEY')
-}
-
 function fingerprint(data: string | Uint8Array) {
   return createHash('sha256').update(data).digest('hex').slice(0, 24)
 }
 
 async function speak(input: string, options: { rate?: string, confirm?: boolean }) {
-  const { model } = narration
-  const rate = Number(options.rate ?? narration.rate)
-  if (!Number.isFinite(rate) || rate < 0.5 || rate > 2)
-    throw new Error('语速应为 0.5～2 倍')
+  const config = voiceConfig(root)
+  const voice = speaker(config)
+  const rate = Number(options.rate ?? config.rate)
   if (!input.endsWith('.txt'))
     throw new Error('请选择只含待朗读文字的 .txt 文件')
   const source = safePath(join(root, '.projects'), input.replaceAll('\\', '/').replace(/^\.projects\//, ''))
   const text = readText(source).trim().replaceAll('\n', '')
-  if (!text)
-    throw new Error('口播稿为空')
-  const voice = setting('COSYVOICE_VOICE_ID')
-  if (!voice?.startsWith(`${model}-`))
-    throw new Error('请在 .env 配置本人的 CosyVoice 3.5 Flash 音色 COSYVOICE_VOICE_ID')
-  const id = fingerprint(JSON.stringify({ model, voice, rate, text }))
-  const path = join(dirname(source), `flash-${rate}-${id}.wav`)
-  console.log(model, `${rate} 倍`, `${text.length} 字符`, path)
-  if (existsSync(path) && existsSync(`${path}.json`)) {
-    console.log('复用已有配音', measure(path))
+  const plan = planSpeech(dirname(source), voice, text, rate)
+  console.log(narration.model, `${rate} 倍`, '自动情绪', `${text.length} 字符`, plan.path)
+  if (cached(plan.path)) {
+    console.log('复用已有配音', measure(plan.path))
     return
   }
   if (!options.confirm) {
     console.log('未联网，使用 --confirm 提交口播文字并按量计费')
     return
   }
-  const token = key()
-  if (!token)
-    throw new Error('请填写根目录 .env 的 DASHSCOPE_API_KEY')
-  const service = new Bailian(token)
-  await service.waitForVoice(voice)
-  const { pcm, characters, sentences } = await service.synthesize(model, voice, text, rate)
-  writeJson(`${path}.json`, { model, rate, characters, sentences })
-  convert(pcm, path)
-  console.log('合成完成', {
-    characters,
-    ...measure(path),
-  })
+  if (!config.minimaxKey)
+    throw new Error('请填写根目录 .env.ai 的 MINIMAX_VOICE_API_KEY')
+  await generateSpeech(plan, config.minimaxKey)
+  console.log('合成完成', measure(plan.path))
 }
 
 function inputs() {
@@ -81,92 +53,43 @@ function inputs() {
   const paragraphs = readText(file('target.txt')).trim().split(/\n+/).map(s => s.trim()).filter(Boolean)
   if (!transcript || !paragraphs.length || paragraphs.join('').length > 1200)
     throw new Error('请提供参考录音逐字稿和不超过 1200 字的测试文稿')
-  const audio = readFileSync(sample)
-  const speaker = fingerprint(audio)
+  const sampleId = fingerprint(readFileSync(sample))
   return {
     transcript,
     paragraphs,
-    audio,
-    speaker,
+    sampleId,
   }
 }
 
-function rateFor(model: Model) {
-  const rate = readJson<Partial<Record<Model, number>>>(file('rate.json'), {})[model] ?? 1.4
-  if (!Number.isFinite(rate) || rate < 0.5 || rate > 2)
-    throw new Error(`${model} 语速超出范围`)
-  return rate
-}
-
-function takes(job: ReturnType<typeof inputs>) {
-  const { speaker, transcript, paragraphs } = job
-  const localId = fingerprint(JSON.stringify({
+function localTake(job: ReturnType<typeof inputs>) {
+  const id = fingerprint(JSON.stringify({
     local,
-    speaker,
-    transcript,
-    paragraphs,
+    speaker: job.sampleId,
+    transcript: job.transcript,
+    paragraphs: job.paragraphs,
   }))
-  const cloud = models.map((name) => {
-    const rate = rateFor(name)
-    const id = fingerprint(JSON.stringify({ speaker, name, paragraphs, rate }))
-    return {
-      name,
-      rate,
-      path: file(`cache/${id}.wav`),
-    }
-  })
   return {
-    offline: {
-      name: local,
-      path: file(`cache/${localId}.wav`),
-    },
-    cloud,
+    name: local,
+    path: file(`cache/${id}.wav`),
   }
 }
 
-async function generateCloud(selected: string[], consent: boolean) {
-  if (!consent || selected.some(name => !models.includes(name as Model)))
-    throw new Error('核对上传样本与报价后使用 --confirm，模型名需在清单内')
-  const token = key()
-  if (!token)
-    throw new Error('请填写根目录 .env 的 DASHSCOPE_API_KEY')
-  const job = inputs()
-  const service = new Bailian(token)
-  for (const { name, rate, path } of takes(job).cloud) {
-    if (selected.length && !selected.includes(name))
-      continue
-    if (existsSync(path)) {
-      console.log(`${name} 复用已有音频`)
-      continue
-    }
-    const record = file(`voices/${job.speaker}-${name}.json`)
-    let { voice } = readJson<{ voice?: string }>(record, {})
-    if (!voice) {
-      voice = await service.create(name, job.audio)
-      writeJson(record, { voice })
-    }
-    await service.waitForVoice(voice)
-    const result = await service.synthesize(name, voice, job.paragraphs.join(''), rate)
-    writeJson(`${path}.json`, { characters: result.characters, sentences: result.sentences, rate })
-    convert(result.pcm, path)
-    console.log(name, measure(path))
-  }
-}
+const target = 'library/tmp/voice-blind-test/private/target.txt'
 
 export function registerVoice(cli: Command) {
   const voice = cli.command('voice').description('个人视频配音与本地声音盲测')
   voice.command('pull')
     .description('从 ix env 的 ai 和 video-projects 分组补齐本机配音配置')
     .action(() => {
-      const added = pullVoiceEnv(root, narration.model)
+      const added = pullVoiceEnv(root)
       console.log(added.length
         ? `已补齐 ${added.join('、')}`
-        : '配音配置与 ix env 一致')
+        : 'ix env 没有需要补齐的配音配置')
     })
   voice.command('speak <file>')
-    .description('用本人 CosyVoice 3.5 Flash 音色朗读 .projects 下的纯文本，默认仅检查')
+    .description('用本人 MiniMax Speech 2.8 HD 音色朗读 .projects 下的纯文本，默认仅检查')
     .option('--rate <number>', '本次语速倍率')
-    .option('--confirm', '发送文字并生成配音与字级时间戳')
+    .option('--confirm', '发送文字并生成配音与词级时间戳')
     .action(speak)
   voice.command('cut <role> <filename> <start> <end>')
     .description('按起止秒数从 inbox 提取 reference 克隆样本或 human 真人对照')
@@ -195,12 +118,15 @@ export function registerVoice(cli: Command) {
       console.log(destination, measure(destination))
     })
   voice.command('check').action(() => {
-    console.log('个人视频默认配音', narration.model, narration.rate, setting('COSYVOICE_VOICE_ID')?.startsWith(`${narration.model}-`)
-      ? '已配置音色'
-      : '待配置音色')
-    console.log('百炼密钥', key()
-      ? '已填写，未联网验证'
-      : '待填写')
+    const config = voiceConfig(root)
+    console.log('个人视频默认配音', narration.provider, narration.model, config.rate, '自动情绪')
+    console.log('MiniMax', config.minimaxKey ? '密钥已填写' : '密钥待填写', config.minimaxVoiceId ? '已配置音色' : '待配置音色')
+    speaker(config)
+    if (!config.minimaxKey)
+      throw new Error('请配置 MINIMAX_VOICE_API_KEY，使用开放平台钱包 Key')
+    if (!Number.isFinite(config.rate) || config.rate < 0.5 || config.rate > 2)
+      throw new Error('请检查 AI_VOICE_SPEED，应为 0.5～2 倍')
+    console.log('仅检查本机配置，未联网验证。以下为可选盲测素材。')
     for (const path of [
       interpreter(runtime),
       join(runtime, 'model/model.safetensors'),
@@ -216,17 +142,10 @@ export function registerVoice(cli: Command) {
     }
     if (existsSync(sample))
       console.log('克隆样本', checkReference(sample))
-    if (existsSync(sample) && existsSync(file('reference.txt'))) {
-      const { offline, cloud } = takes(inputs())
-      for (const t of [offline, ...cloud]) {
-        if (existsSync(t.path))
-          console.log(t.name, measure(t.path))
-      }
-    }
   })
   voice.command('local').description('只使用本机的 Qwen3-TTS').action(() => {
     const job = inputs()
-    const { offline } = takes(job)
+    const offline = localTake(job)
     if (!existsSync(offline.path)) {
       mkdirSync(file('cache'), { recursive: true })
       localVoice(runtime, sample, job.transcript, job.paragraphs, `${offline.path}.part`)
@@ -235,18 +154,32 @@ export function registerVoice(cli: Command) {
     }
     console.log(local, measure(offline.path))
   })
-  voice.command('cloud [models...]').description('向百炼发送 reference.wav 与 target.txt，可能扣费').option('--confirm', '确认上传并生成').action((names, opts) => generateCloud(names, opts.confirm))
-  voice.command('build').description('随机排列试听样本，生成离线评分页').action(() => {
-    const { offline, cloud } = takes(inputs())
-    const recordings = [
-      offline,
-      ...cloud.map(t => ({
-        ...t,
-        characters: readJson<{ characters?: number }>(`${t.path}.json`, {}).characters,
-      })),
-    ]
-    for (const t of recordings)
-      console.log(t.name, voiceSeconds(t.path).toFixed(1), '秒')
-    console.log(session(base, human, recordings))
-  })
+  voice.command('cloud')
+    .description('使用已激活的 MiniMax 音色朗读 target.txt，不上传录音')
+    .option('--rate <number>', '本次语速倍率')
+    .option('--confirm', '确认提交试听文字并按量计费')
+    .action(opts => speak(target, opts))
+  voice.command('build [samples...]')
+    .description('随机排列 private 下的 WAV，未指定文件时对比本机模型与默认配音')
+    .action((samples: string[]) => {
+      const recordings = samples.map((name) => {
+        if (!name.endsWith('.wav'))
+          throw new Error('请选择 WAV 试听样本')
+        return {
+          name,
+          path: safePath(file(''), name),
+        }
+      })
+      if (!recordings.length) {
+        const config = voiceConfig(root)
+        const job = inputs()
+        const plan = planSpeech(file(''), speaker(config), readText(file('target.txt')).trim().replaceAll('\n', ''), config.rate)
+        recordings.push(localTake(job), { name: narration.model, path: plan.path })
+      }
+      if (new Set(recordings.map(t => t.path)).size < 2)
+        throw new Error('请提供至少两份不同的试听样本')
+      for (const t of recordings)
+        voiceSeconds(t.path)
+      console.log(session(base, human, recordings))
+    })
 }

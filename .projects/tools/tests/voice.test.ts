@@ -1,62 +1,131 @@
 import assert from 'node:assert/strict'
-import { Buffer } from 'node:buffer'
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
 import { it } from 'node:test'
-import { Bailian, models } from '../voice/bailian.ts'
+import { speaker, voiceConfig } from '../voice/config.ts'
+import { cached, generateSpeech, parseSubtitles, planSpeech } from '../voice/minimax.ts'
+import { fixture } from './fixture.ts'
 
-it('百炼通过内联样本为每个模型创建音色，按返回的 ID 查询后解码流式 PCM', async () => {
-  for (const model of models) {
-    const service = new Bailian('fixture', async (url, init) => {
-      const { input, model: target } = JSON.parse(String(init?.body))
-      if (input.action === 'create_voice') {
-        assert.equal(target, 'voice-enrollment')
-        assert.equal(input.audio, 'data:audio/wav;base64,QUJD')
-        assert.equal(input.target_model, model)
-        return Response.json({
-          output: { voice_id: 'demo' },
-        })
-      }
-      if (input.action === 'query_voice') {
-        assert.equal(input.voice_id, 'demo')
-        return Response.json({
-          output: { status: 'OK' },
-        })
-      }
-      assert.match(String(url), /SpeechSynthesizer$/)
-      assert.equal(target, model)
-      assert.equal(input.voice, 'demo')
-      assert.equal(input.word_timestamp_enabled, true)
-      assert.equal(input.format, 'pcm')
-      assert.equal(input.rate, 1.4)
-      assert.equal(input.text, '好')
-      assert(!input.audio)
-      assert.equal(new Headers(init?.headers).get('X-DashScope-SSE'), 'enable')
-      return new Response([
-        'event:result',
-        'data:{"output":{"audio":{"data":"AQI="}}}',
-        '',
-        'data: {"output":{"audio":{"data":"AwQ="}}}',
-        'data:{"output":{"type":"sentence-end","sentence":{"index":0}}}',
-        'data:{"output":{"finish_reason":"stop"},"usage":{"characters":2}}',
-      ].join('\r\n'))
-    })
-    const id = await service.create(model, Buffer.from('ABC'))
-    await service.waitForVoice(id)
-    const audio = await service.synthesize(model, id, '好', 1.4)
-    assert.deepEqual(audio.pcm, Buffer.from([1, 2, 3, 4]))
-    assert.equal(audio.characters, 2)
-    assert.deepEqual(audio.sentences, [
-      { index: 0 },
-    ])
-  }
+function audio() {
+  const wav = execFileSync('ffmpeg', [
+    '-v',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    'sine=duration=1:sample_rate=32000',
+    '-f',
+    'wav',
+    '-',
+  ])
+  wav.writeUInt32LE(wav.length - 8, 4)
+  return wav.toString('hex')
+}
+
+const segment = {
+  text: '你好',
+  time_begin: 0,
+  time_end: 1000,
+  timestamped_words: [
+    { word: '你', time_begin: 20.5, time_end: 400 },
+    { word: '好', time_begin: 400, time_end: 960 },
+  ],
+}
+
+it('只使用 MiniMax 钱包密钥和已配置音色，缓存按语速、文稿、音色区分', (t) => {
+  const { root } = fixture(t)
+  const config = voiceConfig(root, { AI_API_KEY: 'unrelated' })
+  assert.equal(config.minimaxKey, undefined)
+  assert.throws(() => speaker(config), /MINIMAX_VOICE_ID/)
+  assert.throws(() => speaker({ ...config, provider: 'other' }), /AI_VOICE_PROVIDER/)
+  const path = planSpeech(root, 'a', '稿', 1.2).path
+  assert.notEqual(path, planSpeech(root, 'b', '稿', 1.2).path)
+  assert.notEqual(path, planSpeech(root, 'a', '稿', 1.1).path)
+  assert.notEqual(path, planSpeech(root, 'a', '文', 1.2).path)
+  assert.throws(() => planSpeech(root, 'a', ' ', 1))
+  assert.throws(() => planSpeech(root, 'a', '稿', Number.NaN))
 })
 
-it('语音流截断或被拒绝时停止，不把响应中的敏感信息写入错误', async () => {
-  for (const response of [
-    new Response('data:{"output":{"audio":{"data":"AQI="}}}'),
-    new Response('data:{"code":"InvalidApiKey","message":"private"}'),
-    new Response('private', { status: 403 }),
-  ]) {
-    const service = new Bailian('private', async () => response)
-    await assert.rejects(service.synthesize(models[0], 'demo', '测试', 1), (e: Error) => !e.message.includes('private'))
+it('HD 原生 1.2 倍自动情绪，字幕下载不带授权，缓存沿用本地时间轴格式', async (t) => {
+  const { root } = fixture(t)
+  const plan = planSpeech(root, 'test-voice', '你好', 1.2)
+  const url = 'https://cdn.example.com/subtitle?private'
+  let calls = 0
+  const send: typeof fetch = async (input, init) => {
+    calls++
+    if (calls === 2) {
+      assert.equal(String(input), url)
+      assert(!new Headers(init?.headers).has('Authorization'))
+      return Response.json([segment])
+    }
+    assert.equal(String(input), 'https://api.minimax.cn/v1/t2a_v2')
+    assert.equal(new Headers(init?.headers).get('Authorization'), 'Bearer test-key')
+    const body = JSON.parse(String(init?.body))
+    assert.equal(body.model, 'speech-2.8-hd')
+    assert.equal(body.text, '你好')
+    assert.deepEqual(body.voice_setting, {
+      voice_id: 'test-voice',
+      speed: 1.2,
+      vol: 1,
+      pitch: 0,
+    })
+    assert.equal(body.subtitle_enable, true)
+    assert.equal(body.subtitle_type, 'word')
+    assert.equal(body.stream, false)
+    return Response.json({
+      base_resp: { status_code: 0 },
+      extra_info: { usage_characters: 4 },
+      data: {
+        audio: audio(),
+        status: 2,
+        subtitle_file: url,
+      },
+    })
   }
+  await generateSpeech(plan, 'test-key', send)
+  await generateSpeech(plan, 'test-key', send)
+  assert.equal(calls, 2)
+  assert(cached(plan.path))
+  const json = readFileSync(`${plan.path}.json`, 'utf8')
+  assert.doesNotMatch(json, /test-key|test-voice|private/)
+  assert.deepEqual(JSON.parse(json).sentences[0].words, [
+    { text: '你', begin_time: 20.5, end_time: 400 },
+    { text: '好', begin_time: 400, end_time: 960 },
+  ])
+})
+
+it('拒绝错误响应、截断音频和无效字幕，不在错误中泄漏敏感值', async (t) => {
+  const { root } = fixture(t)
+  const plan = planSpeech(root, 'demo', '测试', 1)
+  for (const response of [
+    new Response('private', { status: 403 }),
+    new Response('private'),
+    Response.json({
+      base_resp: { status_code: 2061, status_msg: 'private' },
+    }),
+    Response.json({
+      base_resp: { status_code: 0 },
+      data: { status: 2, audio: '00' },
+    }),
+  ]) {
+    await assert.rejects(generateSpeech(plan, 'private', async () => response), (e: Error) => !e.message.includes('private'))
+    assert(!existsSync(plan.path))
+  }
+  assert.throws(() => parseSubtitles([]))
+  assert.throws(() => parseSubtitles([
+    { ...segment, timestamped_words: null },
+  ]))
+  assert.throws(() => parseSubtitles([
+    { ...segment, time_end: -1 },
+  ]))
+  await assert.rejects(generateSpeech(plan, 'private', async () => Response.json({
+    base_resp: { status_code: 0 },
+    data: {
+      status: 2,
+      audio: audio(),
+      subtitle_file: 'http://example.invalid/private',
+    },
+  })), /已保留配音/)
+  assert(existsSync(plan.path))
+  await assert.rejects(generateSpeech(plan, 'private', async () => assert.fail()), /缓存不完整/)
 })

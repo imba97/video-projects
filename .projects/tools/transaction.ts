@@ -12,6 +12,8 @@ export class RecordBatch {
   private before = new Map<string, string | undefined>()
   private next = new Map<string, string>()
 
+  constructor(private readonly mode?: number) {}
+
   watch(path: string) {
     if (!this.before.has(path))
       this.before.set(path, current(path))
@@ -28,7 +30,7 @@ export class RecordBatch {
 
   private check(path: string) {
     if (current(path) !== this.before.get(path))
-      throw new Error(`扫描过程中记录发生变化，请重新核对：${path}`)
+      throw new Error(`写入前记录发生变化，请重新核对：${path}`)
   }
 
   commit() {
@@ -39,7 +41,7 @@ export class RecordBatch {
         this.check(path)
         if (this.before.get(path)?.replaceAll('\r\n', '\n') === value)
           continue
-        writeText(path, value)
+        writeText(path, value, this.mode)
         changed.push(path)
       }
     }
@@ -52,12 +54,12 @@ export class RecordBatch {
           const previous = this.before.get(path)
           if (previous === undefined)
             rmSync(path)
-          else writeText(path, previous)
+          else writeText(path, previous, this.mode)
         }
         catch (rollback) { failures.push(rollback) }
       }
       if (failures.length)
-        throw new AggregateError([error, ...failures], `扫描失败，部分记录须人工核对：${failures.join('，')}`)
+        throw new AggregateError([error, ...failures], `写入失败，部分记录须人工核对：${failures.join('，')}`)
       throw error
     }
   }

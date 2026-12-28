@@ -1,10 +1,10 @@
 import { spawnSync } from 'node:child_process'
-import { randomUUID } from 'node:crypto'
-import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
 import process from 'node:process'
 import { parseEnv, stripVTControlCharacters } from 'node:util'
 import { safePath } from '../files.ts'
+import { RecordBatch } from '../transaction.ts'
+import { narration } from './config.ts'
 
 type Store = 'ai' | 'video-projects'
 
@@ -39,51 +39,72 @@ function loadStore(store: Store): Record<string, unknown> {
   throw new Error(`无法解析 ix env 的 ${store} 分组`)
 }
 
-export function pullVoiceEnv(root: string, model: string, load = loadStore) {
-  const wanted = {
-    DASHSCOPE_API_KEY: load('ai').DASHSCOPE_API_KEY,
-    COSYVOICE_VOICE_ID: load('video-projects').COSYVOICE_VOICE_ID,
-  }
-  // 两次网络读取完成后再检查磁盘，保留等待期间用户对 .env 的编辑。
-  const path = safePath(root, '.env')
-  const original = existsSync(path)
+function merge(batch: RecordBatch, path: string, wanted: Record<string, unknown>) {
+  batch.watch(path)
+  let next = existsSync(path)
     ? readFileSync(path, 'utf8')
     : ''
-  const local = parseEnv(original)
-  const additions: string[] = []
-  const added: string[] = []
-  for (const [name, value] of Object.entries(wanted)) {
-    if (typeof value !== 'string' || !/^[\w.-]+$/.test(value))
-      throw new Error(`ix env 中的 ${name} 缺失或格式异常`)
-    if (name === 'COSYVOICE_VOICE_ID' && !value.startsWith(`${model}-`))
-      throw new Error('音色与个人配音模型不匹配')
-    if (local[name] === value)
-      continue
-    if (local[name] !== undefined)
-      throw new Error(`本机 ${name} 与 ix env 不同，已保留原文件，请核对`)
-    added.push(name)
-    additions.push(`${name}=${value}`)
-  }
-  if (!added.length)
-    return added
-
-  const newline = original.includes('\r\n')
+  const local = parseEnv(next)
+  const newline = next.includes('\r\n')
     ? '\r\n'
     : '\n'
-  const prefix = original && !original.endsWith('\n')
-    ? original + newline
-    : original
-  const next = prefix + additions.join(newline) + newline
-  const parsed = parseEnv(next)
-  if (Object.entries(wanted).some(([key, value]) => parsed[key] !== value))
-    throw new Error('无法安全合并 .env，请检查原文件格式')
-  const temp = join(root, `.env.${randomUUID()}.tmp`)
-  try {
-    writeFileSync(temp, next, { flag: 'wx', mode: 0o600 })
-    renameSync(temp, path)
+  const added: string[] = []
+  for (const [name, value] of Object.entries(wanted)) {
+    if (value === undefined || value === '')
+      continue
+    if (typeof value !== 'string' || !/^[\w.+=/-]+$/.test(value))
+      throw new Error(`ix env 中的 ${name} 格式异常`)
+    if (local[name] === value)
+      continue
+    if (local[name] !== undefined) {
+      if (local[name] !== '')
+        throw new Error(`本机 ${name} 与 ix env 不同，已保留原文件，请核对`)
+      const blank = new RegExp(`^([ \\t]*(?:export[ \\t]+)?${name}[ \\t]*=[ \\t]*)(?:""|'')?([ \\t]*(?:#.*)?)$`, 'gm')
+      if (Array.from(next.matchAll(blank)).length !== 1)
+        throw new Error(`请核对 ${name} 的空值占位行`)
+      next = next.replace(blank, (_, prefix, suffix) => prefix + value + suffix)
+    }
+    else {
+      if (next && !next.endsWith('\n'))
+        next += newline
+      next += `${name}=${value}${newline}`
+    }
+    added.push(name)
   }
-  finally {
-    rmSync(temp, { force: true })
+  if (added.length) {
+    const parsed = parseEnv(next)
+    if (added.some(name => parsed[name] !== wanted[name]))
+      throw new Error('无法安全合并配音配置，请检查原文件格式')
+    batch.set(path, next)
   }
+  return added
+}
+
+export function pullVoiceEnv(root: string, load = loadStore) {
+  const ai = load('ai')
+  const project = load('video-projects')
+  if (!ai.MINIMAX_VOICE_API_KEY)
+    throw new Error('ix env 的 ai 分组缺少 MINIMAX_VOICE_API_KEY，已保留本机配置')
+  if (!project.MINIMAX_VOICE_ID)
+    throw new Error('ix env 的 video-projects 分组缺少 MINIMAX_VOICE_ID，已保留本机配置')
+  if ((project.AI_VOICE_MODEL && project.AI_VOICE_MODEL !== narration.model)
+    || (project.AI_VOICE_PROVIDER && project.AI_VOICE_PROVIDER !== narration.provider)) {
+    throw new Error('ix env 的配音设置与 MiniMax Speech 2.8 HD 不匹配')
+  }
+  if (project.AI_VOICE_SPEED && !(Number(project.AI_VOICE_SPEED) >= 0.5 && Number(project.AI_VOICE_SPEED) <= 2))
+    throw new Error('ix env 的 AI_VOICE_SPEED 应为 0.5～2 倍')
+  const batch = new RecordBatch(0o600)
+  const added = [
+    ...merge(batch, safePath(root, '.env.ai'), {
+      MINIMAX_VOICE_API_KEY: ai.MINIMAX_VOICE_API_KEY,
+    }),
+    ...merge(batch, safePath(root, '.env'), {
+      MINIMAX_VOICE_ID: project.MINIMAX_VOICE_ID,
+      AI_VOICE_PROVIDER: project.AI_VOICE_PROVIDER,
+      AI_VOICE_MODEL: project.AI_VOICE_MODEL,
+      AI_VOICE_SPEED: project.AI_VOICE_SPEED,
+    }),
+  ]
+  batch.commit()
   return added
 }

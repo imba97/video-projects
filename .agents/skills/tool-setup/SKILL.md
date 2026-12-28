@@ -1,6 +1,6 @@
 ---
 name: tool-setup
-description: 初始化或检查本视频仓库的工具环境。适用于换电脑、克隆后恢复依赖、通过 ix env 恢复百炼配音配置、安装 asciinema 终端录制器或排查 Windows WSL、Linux、macOS 下的 Node.js、pnpm、esno、Sharp、FFmpeg、FFprobe 和 Chrome。用户说“工具初始化”或“同步开发工具”时使用。
+description: 初始化或检查本视频仓库的工具环境。适用于换电脑、克隆后恢复依赖、通过 ix env 恢复 MiniMax 配音配置、安装 asciinema 终端录制器或排查 Windows WSL、Linux、macOS 下的 Node.js、pnpm、esno、Sharp、FFmpeg、FFprobe 和 Chrome。用户说“工具初始化”或“同步开发工具”时使用。
 ---
 
 # 工具初始化
@@ -15,11 +15,11 @@ description: 初始化或检查本视频仓库的工具环境。适用于换电�
 
 ## 从 ix env 恢复个人配音
 
-完整初始化时恢复配音配置。仅诊断时只运行 `pnpm videos voice check`。配音使用已创建的 4 号音色，换机无需重新克隆或生成试音。
+完整初始化时恢复配音配置。仅诊断时只运行 `pnpm videos voice check`。配音使用已激活的 MiniMax Speech 2.8 HD 本人音色，换机无需重新克隆或生成试音。
 
 1. 检查 `ix --version` 和 `ix env list --profile default`。缺少 CLI 时安装 `npm install -g initx`，缺少环境插件时用 `ix plugin add env` 安装 `@initx-plugin/env`。确认个人 `default` 指向 GitHub 私有仓库 `imba97/env`，能列出 `ai` 和 `video-projects`。若未授权或仓库不匹配，保留本地配置，继续其他检查，提示用户在本机配置个人 profile。不要切到公司 profile 或在聊天里索要令牌。
-2. 在本仓库根目录运行 `pnpm videos voice pull`。命令通过 `ix env` 从通用 `ai` 选取 `DASHSCOPE_API_KEY`，从项目专用 `video-projects` 选取 `COSYVOICE_VOICE_ID`，仅将这两项补入 Git 忽略的 `.env`。不要直接将整个 `ai` 分组拉到项目，不要打印分组 JSON、密钥或音色 ID。遇到同名值冲突时先核对，保留本机配置。
-3. 用 `pnpm videos voice check` 检查模型、1.2 倍语速、音色和密钥的配置状态。此检查不验证百炼联网权限。历史盲测录音、评分、本地 Qwen 模型和缓存属于可选项，常规配音不需要恢复。
+2. 在本仓库根目录运行 `pnpm videos voice pull`。从 `ai` 选取 `MINIMAX_VOICE_API_KEY`（开放平台钱包 Key），补入 `.env.ai`。从 `video-projects` 选取 `MINIMAX_VOICE_ID` 及配音偏好，补入 `.env`。两份文件均由 Git 忽略。只补齐缺失或空白的值，不打印分组 JSON、密钥或音色 ID。遇到同名值冲突时先核对，保留本机配置。
+3. 用 `pnpm videos voice check` 检查模型、1.2 倍语速、音色和密钥的配置状态。此检查不验证 MiniMax 联网权限。历史盲测录音、评分、本地 Qwen 模型和缓存属于可选项，常规配音不需要恢复。
 
 ## 本地分镜工具
 

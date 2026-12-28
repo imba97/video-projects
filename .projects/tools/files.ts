@@ -49,13 +49,13 @@ export function readText(path: string) {
   return readFileSync(path, 'utf8').replaceAll('\r\n', '\n')
 }
 
-export function writeText(path: string, text: string) {
+export function writeText(path: string, text: string, mode?: number) {
   if (existsSync(path) && readText(path) === text)
     return
   mkdirSync(dirname(path), { recursive: true })
   const temp = join(dirname(path), `.${randomUUID()}.tmp`)
   try {
-    writeFileSync(temp, text, { flag: 'wx' })
+    writeFileSync(temp, text, { flag: 'wx', mode })
     renameSync(temp, path)
   }
   finally {

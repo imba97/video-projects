@@ -38,7 +38,7 @@ export function interpreter(runtime: string) {
 }
 
 export function localVoice(runtime: string, sample: string, transcript: string, paragraphs: string[], destination: string) {
-  const { DASHSCOPE_API_KEY, ...env } = process.env
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.endsWith('_API_KEY')))
   execFileSync(interpreter(runtime), ['-X', 'utf8', '-c', bridge], {
     cwd: runtime,
     input: JSON.stringify({
