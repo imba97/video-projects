@@ -7,6 +7,7 @@ import { it } from 'node:test'
 import { backup, backupFiles, verifyArchive } from '../backup.ts'
 import { readText, writeText } from '../files.ts'
 import { fileHash } from '../materials.ts'
+import { scan } from '../projects.ts'
 import { Workspace } from '../workspace.ts'
 import { fixture } from './fixture.ts'
 
@@ -25,9 +26,13 @@ it('系列备份只恢复当前集和父级索引，跳过其余项目、缓存�
     'exports/旧备份.zip',
   ])
     writeText(workspace.record(entry, file), 'data')
+  scan(workspace, entry.path)
+  writeText(workspace.record(entry, 'clips.json'), '{"clips":[]}')
   writeText(workspace.record(entry, '投稿.md'), '章节和简介')
   const paths = backupFiles(workspace, entry)
   assert.ok(paths.includes('.projects/漫游/第一集/投稿.md'))
+  assert.ok(paths.includes('.projects/漫游/第一集/clips.json'))
+  assert.ok(paths.includes('.projects/漫游/第一集/materials.json'))
   assert.ok(paths.includes('projects/漫游/AGENTS.md'))
   assert.ok(paths.includes('projects/漫游/第一集/素材/原片.mp4'))
   assert.ok(paths.includes('.projects/漫游/第一集/scenes/render.ts'))

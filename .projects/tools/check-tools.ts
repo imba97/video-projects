@@ -2,14 +2,12 @@ import { Buffer } from 'node:buffer'
 import { execFileSync } from 'node:child_process'
 import process from 'node:process'
 import { checkCinetic } from './cinetic.ts'
-import { hs, hsBinary } from './huasheng.ts'
 
 function run(command: string, args: string[], input?: Buffer) {
   return execFileSync(command, args, {
     windowsHide: true,
     timeout: 15000,
     input,
-    env: { ...process.env, HS_NO_UPDATE_CHECK: '1' },
     stdio: ['pipe', 'pipe', 'pipe'],
   })
 }
@@ -109,13 +107,6 @@ async function main() {
       throw new Error('视频流尺寸不符')
     return 'FFmpeg 生成的测试帧已通过 FFprobe 校验'
   })
-  await check('花生 CLI', () => run(hsBinary(), ['--version']).toString().trim())
-  if (process.argv.includes('--cloud')) {
-    await check('花生登录', () => {
-      hs('auth', 'status')
-      return '已登录'
-    })
-  }
 }
 
 void main()

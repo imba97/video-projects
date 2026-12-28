@@ -6,7 +6,6 @@ import { readText, writeText } from '../files.ts'
 import { Workspace } from '../workspace.ts'
 
 export const repo = resolve(import.meta.dirname, '../../..')
-export const pid = '123456789012345'
 
 export function fixture(t: TestContext) {
   const root = mkdtempSync(join(tmpdir(), 'video-projects-'))

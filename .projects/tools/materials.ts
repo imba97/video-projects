@@ -1,4 +1,3 @@
-import type { CloudFile, Inventory } from './huasheng.ts'
 import type { Entry, Workspace } from './workspace.ts'
 import { Buffer } from 'node:buffer'
 import { createHash } from 'node:crypto'
@@ -70,35 +69,30 @@ function scan(root: string, cache: string) {
   return current
 }
 
-export interface Asset {
+interface Asset {
   paths: string[]
-  cloud: CloudFile[]
-  clip_ids: string[]
-  sha256?: string
-  bytes?: number
-}
-
-function emptyAsset(): Asset {
-  return { paths: [], cloud: [], clip_ids: [] }
+  sha256: string
+  bytes: number
 }
 
 export class Materials {
   readonly assets: Asset[]
   readonly local = new Map<string, Asset>()
-  private path: string
-  private root: string
 
   constructor(workspace: Workspace, entry: Entry) {
-    this.path = workspace.record(entry, 'materials.json')
-    this.root = safePath(workspace.projects, entry.path)
-    this.assets = readJson<{ assets: Asset[] }>(this.path, { assets: [] }).assets
-    const current = scan(this.root, workspace.record(entry, '.cache/files.json'))
-    const byHash = new Map(this.assets.filter(a => a.sha256).map(a => [a.sha256, a]))
+    const path = workspace.record(entry, 'materials.json')
+    const root = safePath(workspace.projects, entry.path)
+    const { assets } = readJson<{ assets: Asset[] }>(path, { assets: [] })
+    this.assets = assets
+      .filter(a => a.paths.length && a.sha256)
+      .map(({ paths, sha256, bytes }) => ({ paths, sha256, bytes }))
+    const current = scan(root, workspace.record(entry, '.cache/files.json'))
+    const byHash = new Map(this.assets.map(a => [a.sha256, a]))
     for (const [relative, { sha256, bytes }] of current) {
       let asset = byHash.get(sha256)
       if (!asset) {
         asset = {
-          ...emptyAsset(),
+          paths: [],
           sha256,
           bytes,
         }
@@ -111,59 +105,8 @@ export class Materials {
     }
   }
 
-  save() {
-    writeJson(this.path, { assets: this.assets })
-  }
-
   summary() {
-    const remote = this.assets.filter(a => a.cloud.length).length
     const present = new Set(this.local.values()).size
-    return `素材 ${this.assets.length} 份，已关联 ${remote} 份，本机存在 ${present} 份，未在本机找到 ${this.assets.length - present} 份`
-  }
-
-  refresh(items: Inventory) {
-    for (const asset of this.assets) {
-      for (const saved of asset.cloud) {
-        if (saved.origin === 'flow')
-          continue
-        const item = items.get(`${saved.origin}:${saved.id}`)
-        if (item)
-          Object.assign(saved, item)
-        else
-          console.warn(`云端本次未列出 ${saved.origin} ${saved.id}，保留关联`)
-      }
-    }
-  }
-
-  select(relative: string) {
-    const key = relative.replaceAll('\\', '/')
-    const asset = this.local.get(key)
-    if (!asset)
-      throw new Error('请指定项目内存在的媒体相对路径')
-    const path = safePath(this.root, key)
-    if (fileHash(path) !== asset.sha256)
-      throw new Error('文件内容刚发生变化，请重新扫描')
-    return { path, asset }
-  }
-
-  link(item: CloudFile, local?: Asset, clip?: string) {
-    const known = this.assets.find(a => a.cloud.some(c => c.origin === item.origin && c.id === item.id))
-    if (local && item.bytes && local.bytes !== Number(item.bytes))
-      throw new Error('本地文件大小与云端记录不同，未关联')
-    const asset = local ?? known ?? emptyAsset()
-    if (known && known !== asset) {
-      if (known.sha256)
-        throw new Error('此 ID 已关联其他内容，请先核对')
-      this.assets.splice(this.assets.indexOf(known), 1)
-      asset.cloud.push(...known.cloud)
-      asset.clip_ids.push(...known.clip_ids)
-    }
-    if (!known) {
-      if (!local)
-        this.assets.push(asset)
-      asset.cloud.push(item)
-    }
-    if (clip && !asset.clip_ids.includes(clip))
-      asset.clip_ids.push(clip)
+    return `素材 ${this.assets.length} 份，本机存在 ${present} 份，未在本机找到 ${this.assets.length - present} 份`
   }
 }

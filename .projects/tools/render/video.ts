@@ -8,8 +8,7 @@ export type Layer = [start: number, svg: string, end?: number]
 export function frameCount(seconds: number) {
   if (!Number.isFinite(seconds) || seconds <= 0)
     throw new Error('分镜时长必须大于零')
-  // 编辑上传至少 3 秒，给截取与时间舍入留出末帧。
-  return Math.ceil(Math.max(3.3, seconds + 0.32) * 30)
+  return Math.ceil(seconds * 30)
 }
 
 let encoder: string | undefined
@@ -76,7 +75,7 @@ function frame(svg: string) {
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080">${svg}</svg>`)
 }
 
-// 按播放时间排布图层，底图和录屏始终在标注下方，字幕和配音由花生保留。
+// 按播放时间排布图层，底图和录屏始终在标注下方，字幕和配音在整片合成时加入。
 export async function renderLandscape(scene: Scene) {
   const { dir, output, background, layers, seconds, footage, riseTime = 0.32 } = scene
   const frames = frameCount(seconds)

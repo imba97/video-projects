@@ -5,76 +5,34 @@ import { pathToFileURL } from 'node:url'
 import { Command, Option } from 'commander'
 import { backup } from './backup.ts'
 import { registerDistribution } from './distribution/index.ts'
-import { hs } from './huasheng.ts'
-import { library } from './library.ts'
-import { Materials } from './materials.ts'
-import { show, status, sync, syncOne } from './projects.ts'
-import { link, send } from './transfer.ts'
+import { scan, show, status } from './projects.ts'
 import { versions } from './versions.ts'
 import { registerVoice } from './voice/commands.ts'
 import { Workspace } from './workspace.ts'
 
 const workspace = new Workspace(resolve(import.meta.dirname, '../..'))
-const cli = new Command().name('pnpm videos').description('花生视频项目和素材记录。路径相对 projects/，也可带 projects/ 前缀。')
+const cli = new Command().name('pnpm videos').description('本地视频项目、素材和 ZIP 备份。路径相对 projects/，也可带 projects/ 前缀。')
 
 registerVoice(cli)
 registerDistribution(cli, workspace)
 
 cli.command('status')
-  .description('只读盘点花生项目和素材，显示未关联项目')
-  .action(() => status(workspace, hs))
-
-cli.command('library [query]')
-  .description('按名称、别名、用途或 ID 查找公共素材')
-  .option('--sync', '从花生更新本地公共素材索引')
-  .action((query, options) => library(workspace, query, options.sync ? hs : undefined))
+  .description('查看本地项目进度和未登记目录')
+  .action(() => status(workspace))
 
 cli.command('show <path>')
-  .description('离线查看一个项目的本机文件、云端 ID 和分镜引用')
+  .description('查看项目进度和本地素材')
   .action(path => show(workspace, workspace.get(path)))
 
 cli.command('init <path>')
   .description('登记本地项目，按需建立系列和记忆')
   .option('--name <name>', '显示名，默认使用目录名')
   .option('--alias <alias>', '常用别名')
-  .action((path, options) => syncOne(workspace, workspace.init(path, options.name, options.alias)))
+  .action((path, options) => scan(workspace, workspace.init(path, options.name, options.alias).path))
 
 cli.command('scan [path]')
   .description('离线盘点本地素材，省略目录时处理全部项目')
-  .action(path => sync(workspace, path))
-
-cli.command('sync [path]')
-  .description('扫描素材并拉取已关联项目快照，省略目录时处理全部项目')
-  .option('--pid <pid>', '关联现有花生项目，需要指定目录')
-  .action((path, options) => sync(workspace, path, hs, options.pid))
-
-function materials(path: string) {
-  const entry = workspace.get(path)
-  workspace.memory(entry)
-  return new Materials(workspace, entry)
-}
-
-cli.command('link <path> <id>')
-  .description('登记已有素材 ID，不上传')
-  .addOption(new Option('--source <source>', '来源').choices(['library', 'upload', 'flow']).default('library'))
-  .option('--file <file>', '项目内素材相对路径')
-  .option('--clip <clip>', '实际使用该素材的稳定分镜 ID')
-  .action((path, id, options) => link(hs, materials(path), workspace.get(path).pid, id, options))
-
-cli.command('quote <path> <file>')
-  .description('只查询指定文件入库价格')
-  .option('--folder <folder>', '花生素材库文件夹 ID')
-  .action((path, file, options) => send(hs, materials(path), file, options.folder))
-
-cli.command('upload <path> <file>')
-  .description('核价并上传一个文件')
-  .option('--folder <folder>', '花生素材库文件夹 ID')
-  .requiredOption('--approve-credits <amount>', '同意的确切积分数')
-  .action((path, file, options) => {
-    if (!/^\d+$/.test(options.approveCredits))
-      throw new Error('请填写非负整数积分')
-    send(hs, materials(path), file, options.folder, Number(options.approveCredits))
-  })
+  .action(path => scan(workspace, path))
 
 cli.command('versions <path> [file]')
   .description('查看本地 MP4 或按文件内容标记已审和定稿版本')

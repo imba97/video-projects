@@ -2,6 +2,12 @@ import type { Film } from '../render/studio/timeline.ts'
 import assert from 'node:assert/strict'
 import { it } from 'node:test'
 import { compileTimeline, parseSrt } from '../render/studio/timeline.ts'
+import { frameCount } from '../render/video.ts'
+
+it('短镜头按实际时长取整到帧', () => {
+  assert.equal(frameCount(1.01), 31)
+  assert.equal(frameCount(2), 60)
+})
 
 const cues = parseSrt('\uFEFF1\r\n00:00:00,000 --> 00:00:01,010\r\n准备\r\n\r\n2\r\n00:00:01,030 --> 00:00:02,600\r\n提交\n结果')
 const film: Film = {

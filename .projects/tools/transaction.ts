@@ -28,7 +28,7 @@ export class RecordBatch {
 
   private check(path: string) {
     if (current(path) !== this.before.get(path))
-      throw new Error(`同步过程中记录发生变化，请重新核对：${path}`)
+      throw new Error(`扫描过程中记录发生变化，请重新核对：${path}`)
   }
 
   commit() {
@@ -57,7 +57,7 @@ export class RecordBatch {
         catch (rollback) { failures.push(rollback) }
       }
       if (failures.length)
-        throw new AggregateError([error, ...failures], `同步失败，部分记录须人工核对：${failures.join('，')}`)
+        throw new AggregateError([error, ...failures], `扫描失败，部分记录须人工核对：${failures.join('，')}`)
       throw error
     }
   }

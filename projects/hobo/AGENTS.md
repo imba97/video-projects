@@ -2,7 +2,6 @@
 
 - 别名：hobo-rs
 - 所属系列：-
-- 花生 PID：307282864922640
 
 ## 创作细节
 
@@ -32,14 +31,14 @@
 
 ## 决定与进度
 
-口播第三版已定稿。[花生项目](https://www.huasheng.cn/video/307282864922640)已完成精准自然版配音，1.4 倍，字幕开，配乐关。52 段正文按 26 镜提交，云端 83 段、194 条字幕，合计 6 分 14.672 秒。已核对字幕、稿件和[本地时间轴](../../.projects/hobo/previews/voice/timeline.csv)。云端 READY 表示占位版已生成，自制画面尚未替换。
+口播第三版已定稿。已审 V1 使用原配音，1.4 倍，字幕开，配乐关。52 段正文分为 26 镜、83 段配音、194 条字幕，合计 6 分 14.672 秒。已核对字幕、稿件和[本地时间轴](../../.projects/hobo/previews/voice/timeline.csv)。
 
-本人已看完[本地完整版 V1](../../.projects/hobo/previews/local/hobo-full-v1.mp4)，确认审片通过。[封面](图片/02-封面-Hobo.jpg)和[投稿资料](../../.projects/hobo/投稿.md)已准备，待本人确认。未回写花生，未发布。投稿前单独确认，使用已审过的本地文件。
+本人已看完[本地完整版 V1](../../.projects/hobo/previews/local/hobo-full-v1.mp4)，确认审片通过。[封面](图片/02-封面-Hobo.jpg)和[投稿资料](../../.projects/hobo/投稿.md)已准备，待本人确认。未发布。投稿前单独确认，使用已审过的本地文件。
 
-本期由花生提供配音和字幕，本地制作画面和合成。见[逐镜总览](../../.projects/hobo/previews/local/hobo-full-v1-review.jpg)。三组操作用隔离 Linux 测试账号和示例仓库重新实测。画面采用终端输出节选重绘，蓝色 A 是普通 SSH，橙色 B 是 Hobo。B 拉取代码，A 修改 README、提交并验签。
+本期在本地制作画面并合成。见[逐镜总览](../../.projects/hobo/previews/local/hobo-full-v1-review.jpg)。三组操作用隔离 Linux 测试账号和示例仓库重新实测。画面采用终端输出节选重绘，蓝色 A 是普通 SSH，橙色 B 是 Hobo。B 拉取代码，A 修改 README、提交并验签。
 
 本人已确认[4 号音色完整口播试听](../../.projects/hobo/previews/voice/flash04-hobo/完整口播试听.html)通过，另存[分章音频](../../.projects/hobo/previews/voice/flash04-hobo/Hobo-04.m4a)。定稿 52 段使用 CosyVoice 3.5 Flash 参考录音 02，1.2 倍直接生成，未额外降噪或增强人声，时长 6 分 12.933 秒。已审 V1 的音轨和时间轴保持原样。
 
-用通用命令 `pnpm videos backup hobo` 生成 ZIP 和校验文件，供本人上传飞牛 NAS。只询价过花生素材库，未上传备份。
+用通用命令 `pnpm videos backup hobo` 生成 ZIP 和校验文件，供本人上传飞牛 NAS。
 
 出差用的轻薄本是另一台电脑。合盖用示意动画，强调已经独立运行的后台任务。如后续改用真实 Codex 演示，先在轻薄本复核对应操作。[早期三镜](../../.projects/hobo/previews/motion/preview.mp4)保留作视觉参考。

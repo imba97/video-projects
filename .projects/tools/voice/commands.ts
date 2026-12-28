@@ -19,7 +19,6 @@ const runtime = join(base, 'runtime')
 const file = (name: string) => join(base, 'private', name)
 const sample = file('reference.wav')
 const human = file('human.wav')
-const baseline = file('baseline.wav')
 const local = 'Qwen3-TTS-12Hz-0.6B-Base'
 
 export const narration = { model: 'cosyvoice-v3.5-flash', rate: 1.2 } as const
@@ -210,7 +209,6 @@ export function registerVoice(cli: Command) {
       file('reference.txt'),
       sample,
       human,
-      baseline,
     ]) {
       console.log(existsSync(path)
         ? '✓'
@@ -238,10 +236,9 @@ export function registerVoice(cli: Command) {
     console.log(local, measure(offline.path))
   })
   voice.command('cloud [models...]').description('向百炼发送 reference.wav 与 target.txt，可能扣费').option('--confirm', '确认上传并生成').action((names, opts) => generateCloud(names, opts.confirm))
-  voice.command('build').description('随机排列五个样本，生成离线评分页').action(() => {
+  voice.command('build').description('随机排列试听样本，生成离线评分页').action(() => {
     const { offline, cloud } = takes(inputs())
     const recordings = [
-      { name: '花生精准自然版', path: baseline },
       offline,
       ...cloud.map(t => ({
         ...t,

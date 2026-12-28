@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 // 画面脚本中的动作时间沿用首次精准自然版的 1.0 倍速坐标。
-// 读本地同步结果核对时间轴，仅在最终输出时转换到 1.4 倍。
+// 读本地分镜时长核对时间轴，仅在最终输出时转换到 1.4 倍。
 const originalDurations = [
   3.448,
   13.05,
@@ -36,8 +36,7 @@ const originalDurations = [
   8.104,
 ]
 interface Snapshot {
-  pid: string
-  clips: { idx: number, clip_id: number, duration_s: number }[]
+  clips: { idx: number, duration_s: number }[]
 }
 const snapshot: Snapshot = JSON.parse(readFileSync(join(import.meta.dirname, '../clips.json'), 'utf8'))
 const speed = 1.4
@@ -45,7 +44,7 @@ const speed = 1.4
 export function timing(i: number) {
   const clip = snapshot.clips[i - 1]
   const original = originalDurations[i - 1]
-  if (String(snapshot.pid) !== '306917994102969' || !clip || clip.idx !== i || Number(clip.clip_id) !== 100000 + i
+  if (!clip || clip.idx !== i
     || !original || !Number.isFinite(clip.duration_s) || Math.abs(clip.duration_s * speed - original) > 0.003) {
     throw new Error(`镜 ${i} 的编号或时间已变化，请核对配音和字幕后更新该镜的动作时间`)
   }

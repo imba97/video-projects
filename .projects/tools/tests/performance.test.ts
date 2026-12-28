@@ -2,38 +2,11 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { it } from 'node:test'
 import { writeText } from '../files.ts'
-import { catalog } from '../huasheng.ts'
 import { imageWindow } from '../render/studio/image-window.ts'
 import { jobCount, runJobs } from '../render/studio/jobs.ts'
 import { ImagePool } from '../render/studio/plan.ts'
 import { fixture } from './fixture.ts'
 
-it('按来源查素材，命中后不再读取剩余目录', () => {
-  const calls: string[][] = []
-  const run = (...args: string[]) => {
-    calls.push(args)
-    return args.includes('--uploads') || args.includes('--folder')
-      ? {
-          materials: [
-            { name: 'test', id: 10 },
-          ],
-          total: 1,
-        }
-      : {
-          materials: [],
-          folders: [
-            { id: 1, name: 'a' },
-            { id: 2, name: 'b' },
-          ],
-          total: 2,
-        }
-  }
-  assert.equal(catalog(run, { origin: 'library', id: '10' }).items.get('library:10')?.folder, '1')
-  assert.equal(calls.length, 2)
-  assert(catalog(run, { origin: 'upload', id: '10' }).items.has('upload:10'))
-  assert.equal(calls.length, 3)
-  assert(calls[2].includes('--uploads'))
-})
 it('相同内容的两份素材在预览数据中只出现一次', (t) => {
   const { root } = fixture(t)
   const pool = new ImagePool()

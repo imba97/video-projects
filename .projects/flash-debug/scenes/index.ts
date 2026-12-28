@@ -44,7 +44,7 @@ async function main() {
       const { streams } = JSON.parse(probe)
       const [video] = streams
       if (streams.length !== 1 || video.codec_name !== 'h264' || video.width !== 1920 || video.height !== 1080
-        || !(Number(video.duration) >= Math.max(3, timing(i).seconds))) {
+        || !(Number(video.duration) >= timing(i).seconds)) {
         throw new Error(`请核对镜 ${i} 的编码、画幅或时长`)
       }
       console.log(file)

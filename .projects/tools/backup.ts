@@ -43,7 +43,7 @@ export function backupFiles(workspace: Workspace, entry: Entry) {
     ...select(root, '.projects/tools/voice', /\.ts$/, true),
     `${project}/AGENTS.md`,
     ...Array.from(materials.local.keys(), path => `${project}/${path}`),
-    ...select(root, record, /^(?:(?:资料|文稿|分镜|投稿)\.md|(?:project|clips|materials|distribution)\.json)$/),
+    ...select(root, record, /^(?:(?:资料|文稿|分镜|投稿)\.md|(?:clips|materials|distribution)\.json)$/),
     ...select(root, `${record}/scenes`, /\.ts$/, true),
     ...select(root, `${record}/previews/local`, /^versions\.json$/),
     ...select(root, `${record}/previews/terminal`, /^(?!timeline\.json$)[\w-]+\.json$/),
@@ -60,7 +60,7 @@ function instructions(entry: Entry) {
   return `# ${entry.name} 本地备份
 
 1. 对照同目录的 .sha256 校验 ZIP。解压到新的空目录，保留 .projects。逐文件校验值见 SHA256SUMS.txt。
-2. 原始素材和项目记忆在 projects/${entry.path}。文稿、画面源码和本地预览在 .projects/${entry.path}。仅包含本机已有文件，花生上的素材引用只保留记录。
+2. 原始素材和项目记忆在 projects/${entry.path}。文稿、画面源码和本地预览在 .projects/${entry.path}。仅包含本机已有文件。
 3. 查看预览可直接打开 previews/local 中的视频。重新制作请参照项目的分镜记录，使用 Node.js 24、pnpm、FFmpeg、FFprobe、Chrome 和微软雅黑字体。先在解压根目录执行 pnpm install --frozen-lockfile --ignore-scripts。
 4. 包内根索引只含本项目及所属系列。回到原仓库工作时，先核对版本，再按需恢复项目文件，勿覆盖整个工作区。
 

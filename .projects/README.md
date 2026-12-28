@@ -18,13 +18,12 @@
 | 内容 | 保存位置 | 换电脑后如何找回 |
 | --- | --- | --- |
 | 项目名、别名、约定、决定 | 根目录和各级 `AGENTS.md` | Git |
-| 文稿、项目状态、标准版分镜、素材关联 | `.projects/<项目相对目录>/` | Git，登录花生后可更新 |
-| 公共素材文件夹、素材 ID、用途与别名 | [library/index.json](library/index.json) | Git 可离线检索，花生保存媒体 |
-| 用于创作的图片和视频 | 花生素材库或具体项目 | 登录同一账号，按项目号和素材 ID 查找 |
-| 原片、录音、工程、定稿成片 | 自己的备份盘或独立存储 | 从备份恢复，Git 不含媒体 |
-| 文件扫描缓存、预览、临时导出 | 各项目记录下的 `.cache/`、`previews/`、`exports/` | 需要时重新生成 |
+| 文稿、分镜、素材清单、画面源码 | `.projects/<项目相对目录>/` | 从 Git 或项目 ZIP 恢复 |
+| 图片、录屏和其他原始素材 | `projects/<项目相对目录>/` | 从项目 ZIP 恢复 |
+| 配音、字幕、时间轴和本地成片 | 项目记录下的 `previews/` | 从项目 ZIP 恢复 |
+| 扫描缓存和临时渲染结果 | 项目记录下的 `.cache/` | 按需重新生成 |
 
-Git 不会恢复媒体文件。花生的素材库、编辑时的上传和 Flow 附件彼此有区别。现有 CLI 未提供完整工程打包还原命令，不能保证每个上传文件都能按原始字节取回。重要素材保留独立备份。
+Git 不保存媒体文件。收尾时用 `pnpm videos backup <项目路径>` 生成 ZIP 和 SHA-256 校验文件。备份只包含本机已有的文件，先用 `pnpm videos show <项目路径>` 核对所需素材。
 
 ## 视频分发
 
@@ -126,9 +125,9 @@ pnpm videos dist edit hobo --fields title,description --confirm "$APPROVED_EDIT_
 
 旧项目不会自动补写历史审片状态，未标记时应查本期记忆。文件名相对 `previews/local/`，例如 `pnpm videos versions hobo hobo-full-v1.mp4 --mark reviewed`。标记保存在同目录的 versions.json，随备份归档。文件内容变化后旧标记失效，定稿不会自动发布。新合成使用独立文件名。
 
-扫描与同步先准备整批记录，遇到冲突中止，写入报错时逆序回滚。可重建缓存不参与回滚。避免同时写入或强制退出进程。
+扫描时先准备整批记录，遇到冲突中止，写入报错时逆序回滚。可重建缓存不参与回滚。避免同时写入或强制退出进程。
 
-备份先在本机临时解压，逐个核对摘要后才移到导出目录。需为压缩包和解压后的文件留出空间。备份使用 Windows 自带的 tar.exe，其他平台需要 bsdtar。打包本机项目素材、项目及所属系列记忆、创作文档与记录、源码和依赖清单、预览目录里的常用媒体和时间轴。排除缓存、历史备份和其他项目。仅在花生的素材保留引用。解压到新目录后，先阅读 RESTORE.md，按 SHA256SUMS.txt 校验。根索引是单项目快照，避免覆盖工作区总索引。
+备份先在本机临时解压，逐个核对摘要后才移到导出目录。需为压缩包和解压后的文件留出空间。备份使用 Windows 自带的 tar.exe，其他平台需要 bsdtar。打包本机项目素材、项目及所属系列记忆、创作文档与记录、源码和依赖清单、预览目录里的常用媒体和时间轴。排除缓存、历史备份和其他项目。解压到新目录后，先阅读 RESTORE.md，按 SHA256SUMS.txt 校验。根索引是单项目快照，避免覆盖工作区总索引。
 
 ## 本地分镜框架
 
@@ -208,69 +207,26 @@ export default draw
 
 ## 常用操作
 
-需要实测预览和编码时，运行 `pnpm exec esno .projects/tools/tests/render-smoke.ts`。该测试在临时目录中使用合成素材，验证单镜加载、预览跳转、并发、串行复用、合成及分镜总览，不使用花生或 Cinetic。`pnpm tools:check` 会校验本地 Cinetic Studio 固定版本的文件完整性。
+需要实测预览和编码时，运行 `pnpm exec esno .projects/tools/tests/render-smoke.ts`。该测试在临时目录中使用合成素材，验证单镜加载、预览跳转、并发、串行复用、合成及分镜总览，无需 Cinetic。`pnpm tools:check` 会校验本地 Cinetic Studio 固定版本的文件完整性。
 
-换设备后可在本仓库调用 [工具初始化](../.agents/skills/tool-setup/SKILL.md)（`$tool-setup`）。用 `pnpm tools:check` 验证本机工具，加 `--cloud` 核对花生登录状态。
+换设备后可在本仓库调用 [工具初始化](../.agents/skills/tool-setup/SKILL.md)（`$tool-setup`）。用 `pnpm tools:check` 验证本机工具。
 
-工具使用 Node.js 24 及以上版本和 pnpm。在根目录运行 `pnpm install` 安装依赖与提交钩子。运行 `pnpm videos --help` 查看命令，脚本由 esno 执行。云端功能需要安装[花生 CLI](https://github.com/huasheng-labs/huasheng-cli) 并通过 `hs auth login` 登录。工具优先检查用户目录下的 `.hs/bin`，也能从 PATH 找到 `hs`。
+使用 Node.js 24 及以上版本和 pnpm。克隆后在仓库根目录执行 `pnpm install --frozen-lockfile` 安装依赖与提交钩子。用 `pnpm videos --help` 查看命令。
 
-在工作区根目录运行，以下路径、名称和 ID 仅作示例。
-
-```powershell
-# 查云端项目、文件夹、素材库和编辑上传，核对待关联项目
+```sh
+# 查看本地进度和未登记目录
 pnpm videos status
 
-# 先建本地记录。独立项目只写一个目录名，系列会随第一集建立
+# 登记项目。独立项目只写目录名，系列会随第一集建立
 pnpm videos init "城市漫游/第一集" --name "清晨的西湖" --alias "西湖篇"
 
-# 从 status 或花生网页核实 PID，再关联现有视频并拉取快照
-pnpm videos sync "城市漫游/第一集" --pid 123456789012345
-
-# 开工和收尾时更新记录。省略路径则核对所有已登记项目
-pnpm videos sync "城市漫游/第一集"
-
-# 离线扫描与查看。show 按素材显示本机文件、云端 ID、使用分镜
+# 扫描本地素材，核对缺失文件，完成制作后打包
 pnpm videos scan "城市漫游/第一集"
 pnpm videos show "城市漫游/第一集"
+pnpm videos backup "城市漫游/第一集"
 ```
 
-- `init` 只建立本地记录。网页上新建的项目按明确 PID 关联，不按同名自动匹配。以项目为单位操作，系列本身没有 PID。
-- `sync` 从花生读取，更新本地记录。不会提交文稿、创建视频、上传、删除或投稿。同步按命令触发，没有后台常驻进程。
-- 本地草稿可选用 `文稿.md`，与远端的 `project.json` 快照分开。标准版另存 `clips.json`，Flow 就绪时保留时间线版本。快照省略媒体地址和正文中的网址。手工改动快照会触发冲突提醒，用 `git diff` 比对后把需要保留的内容整理进草稿。
-- `materials.json` 记录相对路径、文件指纹、云端 ID 和已确认的分镜引用。首次扫描会读取媒体文件计算 SHA-256。相同内容的副本和改名记录在同一条目中，旧路径留作历史。云端或本地缺失都不会触发另一侧删除。
-
-## 公共素材
-
-`pnpm videos library` 离线列出公共分类及素材。可以加关键词，如 `pnpm videos library "水印"`。用 `pnpm videos library --sync` 按已登记的文件夹 ID 读取花生，更新本地索引。该命令不上传、移动或删除素材。
-
-公共索引只记录可跨项目复用的条目。同步后按需填写素材的 `aliases`（别名数组）、`usage`（用途）和 `restrictions`（适用范围和限制）。再次同步保留这些说明，未找到的素材会标记为 `missing`。自定义公共分类需先核对名称和云端文件夹 ID，再登记到 `folders`。
-
-## 登记素材
-
-只要知道素材 ID，就能在没有本地大文件的情况下登记。用 `status` 区分 `library`（素材库）和 `upload`（编辑上传）。核实后才填写 `--file` 或 `--clip`。花生列出的备选素材不代表已在成片中使用。
-
-```powershell
-# 仅在 Git 中登记云端素材，或补上已核实的本机对应关系
-pnpm videos link "城市漫游/第一集" 862
-pnpm videos link "城市漫游/第一集" 862 --file "视频/湖面.mp4" --clip 123456789
-pnpm videos link "城市漫游/第一集" 975 --source upload
-```
-
-标准版的分镜序号在剪辑后可能变化，引用用 `hs clip ls --pid 项目号 --json` 返回的 9 位 `clip_id`。Flow 附件不会自动入库，有可核对的数字附件 ID 时可用 `--source flow --file 文件相对路径` 手工登记，否则在项目记忆中描述附件用途。
-
-## 上传到素材库
-
-花生素材文件夹只有一层，可用“系列名 - 集名”或“系列名 - 公共素材”。跨集复用同一个素材 ID。只换单个标准版镜头时可按[官方素材说明](https://github.com/huasheng-labs/huasheng-cli/blob/main/docs/videos/materials.md)直接指定文件，无需整批入库。
-
-```powershell
-# 先估价。省略 --folder 时使用素材库顶层
-pnpm videos quote "城市漫游/第一集" "视频/湖面.mp4" --folder 42
-
-# 仅当用户明确同意文件、目标和报价后执行。下例假设批准了 6 积分
-pnpm videos upload "城市漫游/第一集" "视频/湖面.mp4" --folder 42 --approve-credits 6
-```
-
-上传前会重新报价，费用有变化或报价不完整就停止。上传的文件可能还在分析，用 `sync` 核对就绪状态。遇到超时或不确定的结果，先用 `status` 核对，再用 `link` 补记已有 ID。
+`scan` 省略路径时扫描全部已登记项目。`materials.json` 按 SHA-256 记录文件大小和相对路径。内容相同的副本与改名文件共用一条记录，未找到的文件保留历史路径。
 
 ## 个人视频配音
 
@@ -285,15 +241,15 @@ pnpm videos upload "城市漫游/第一集" "视频/湖面.mp4" --folder 42 --ap
 在仓库根目录运行 `pnpm videos voice check`。工作区为 `.projects/library/tmp/voice-blind-test/`，所有录音、音色 ID、评分与模型均留在视频仓库的 Git 之外。百炼盲测复用北京地域的 `DASHSCOPE_API_KEY`，不把密钥交给试听网页。
 
 1. 手机录音放入 `inbox/`。先核对录音和停顿。用 `pnpm videos voice cut reference 录音.m4a 2 18` 提取一段独立的干净样本，另用 `pnpm videos voice cut human 录音.m4a 95 150` 提取真人对照。秒数仅作示例，按实际录音调整。保留原件。
-2. 在 `private/` 下核对参考样本逐字稿 `reference.txt`、真人对照稿 `target.txt` 和同稿的花生配音 `baseline.wav`。本机 Qwen 按换行分段，云端合并为一段。真人对照音频 `human.wav` 仅用于本地播放。
+2. 在 `private/` 下核对参考样本逐字稿 `reference.txt` 和真人对照稿 `target.txt`。本机 Qwen 按换行分段，云端合并为一段。真人对照音频 `human.wav` 仅用于本地播放。
 3. `pnpm videos voice local` 从 `runtime/venv` 调用官方 qwen-tts，离线读取 `runtime/model` 中的 Qwen3-TTS-12Hz-0.6B-Base 和 speech_tokenizer。Windows 本机使用 Python 3.12、qwen-tts 0.1.1、PyTorch 和 torchaudio 2.8.0+cu128。换机需重新准备本机依赖与权重。
 4. 核对样本、文稿和价格并获得授权后，运行 `pnpm videos voice cloud --confirm`。向百炼发送 `reference.wav` 和测试文字，依次生成 Qwen Audio 3.1 Plus、CosyVoice 3.5 Plus 和 Flash。可在 cloud 后指定单个模型 ID。复用音色与已完成的音频，异常中断前未收到创建结果时先查云端音色。按各模型实际时长校准语速，在 `private/rate.json` 按模型 ID 设定倍率，默认从 1.4 开始。
 5. 核对完整度和节奏后用 `pnpm videos voice build` 生成独立的 `rounds/<轮次>/盲测.html`。统一响度并保留原始语速。每次重新随机排序，保留旧轮次。评分后导出 JSON，按轮次对应 `private/answers/` 的答案揭晓。
 
 ## Git 与验证
 
-在其他设备克隆仓库后，先用 `show` 查看记录，再登录同一花生账号并执行 `sync`。不要清空整个 `.projects`。本目录内的工具和项目记录随 Git 保存。
+在其他设备克隆仓库后，先用 `show` 查看记录，从已校验的 ZIP 恢复需要的文件后再执行 `scan`。不要清空整个 `.projects`。本目录内的工具和项目记录随 Git 保存。
 
 - 协作前检查工作区和远端分支。完成一轮创作后查看 `git status`、`git diff` 与暂存区，核对文稿、文件名和 ID 可否分享，再按授权提交和推送。
 - `.gitignore` 按路径放行记忆、指定记录和工具。禁止强行添加素材、原始 API 响应、登录信息和导出文件。建议使用私有仓库。
-- 运行 `pnpm check` 验证工具。测试使用隔离目录和模拟的花生响应，不上传文件。
+- 运行 `pnpm check` 验证工具。测试使用隔离目录和模拟的平台响应，不上传文件。

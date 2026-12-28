@@ -6,7 +6,7 @@ import { computer, server } from './hardware.ts'
 import { arrive, at, blue, box, dot, ink, label, lime, mono, orange, path, phase, pop, Print, star, stock, white } from './ink.ts'
 import { laptop } from './travel.ts'
 
-// 花生 68–77 段，起点 05:04.584，字幕 161–181。时间为 1.4 倍配音下的镜内秒数。
+// 配音 68–77 段，起点 05:04.584，字幕 161–181。时间为 1.4 倍配音下的镜内秒数。
 const beats = {
   ssh: 3.51,
   service: 7.28,
