@@ -41,6 +41,76 @@
       ],
       "sha256": "f922c2cf43f5cf728ce4b5ff85389832f7e08908cc36dd4bc43c1a03eedc933f",
       "bytes": 614444
+    },
+    {
+      "paths": [
+        "图片/01-封面-人声克隆更好了.jpg"
+      ],
+      "sha256": "03f8d8f4ac2aa2b7445786f04129963db0f8d44a912de3a7f56ffa5368b4ce99",
+      "bytes": 412170
+    },
+    {
+      "paths": [
+        "图片/02-封面-人声克隆更好了-抖音竖版.jpg"
+      ],
+      "sha256": "2c1f5e7ea11b686e8ab77b44e5d8bff20bfaf1ff0578ecbdde28e1ce3843c1b2",
+      "bytes": 321792
+    },
+    {
+      "paths": [
+        "图片/03-盲测-第一轮.png"
+      ],
+      "sha256": "9a2d901c543d8262fe5100bf932b84040f618d209c624f19fb9e70bcb726f611",
+      "bytes": 119188
+    },
+    {
+      "paths": [
+        "图片/04-盲测-第二轮.png"
+      ],
+      "sha256": "1025b3ea52e417ca434557af16e71b323c2db775447c2c6dc9b1679b52283dc3",
+      "bytes": 157212
+    },
+    {
+      "paths": [
+        "图片/05-盲测-播放A.png"
+      ],
+      "sha256": "2b352b567329e09494fa0688f73bc803f7a1a3948aa3ee72c2396f5006287398",
+      "bytes": 118840
+    },
+    {
+      "paths": [
+        "图片/06-Flash-Share-片头.jpg"
+      ],
+      "sha256": "04960162e51c68afca3f6c3f73fdc6f1ceb38ddd0c4740178c3a2b41a8147323",
+      "bytes": 131052
+    },
+    {
+      "paths": [
+        "音频/07-再调一次接口.wav"
+      ],
+      "sha256": "ab902f2dfe2603ee3ae13834dcb3c98c75044f6a43a19dd6569bdbe759bf11ec",
+      "bytes": 79438
+    },
+    {
+      "paths": [
+        "音频/08-再调用一次接口.wav"
+      ],
+      "sha256": "370f51b7b0f804fba408a78fa743ac478653152c0dce6f131fcb1c6ac74153bc",
+      "bytes": 85838
+    },
+    {
+      "paths": [
+        "音频/09-两个按钮-直接拼接.wav"
+      ],
+      "sha256": "d019383f2f1d145df13f94adba517c9262af84ccbe04aef203d4ff80655f1cda",
+      "bytes": 408752
+    },
+    {
+      "paths": [
+        "音频/10-两个按钮-修剪留白.wav"
+      ],
+      "sha256": "d84126ca2c99286e034065e4aab5fe395612f611b060cc1652914ed22ab6bf9d",
+      "bytes": 363918
     }
   ]
 }
