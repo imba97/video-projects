@@ -1,0 +1,270 @@
+{
+  "assets": [
+    {
+      "paths": [
+        "图片/00-项目图标.png"
+      ],
+      "sha256": "ecd6a9125e2ee94c7ae5c7093ace75627a7ba53eca2c0da46ab2a0d451bcf133",
+      "bytes": 36324
+    },
+    {
+      "paths": [
+        "图片/01-交付包.png"
+      ],
+      "sha256": "ed0a8861cb48b7dd316f78150bb4933440bef2b961fda70dff4bb5320a4fec10",
+      "bytes": 81443
+    },
+    {
+      "paths": [
+        "图片/02-交付说明.png"
+      ],
+      "sha256": "1506729e67f5f0ff4ecc79bae9d52967cd49b7e7f1c2e8a9d0358d7a766cb3b4",
+      "bytes": 98197
+    },
+    {
+      "paths": [
+        "图片/03-跨目录搜索.png"
+      ],
+      "sha256": "9acc92ec0b74be81de1b02b97b03d04be03c59eef68af650d2d6f98428282fe5",
+      "bytes": 75013
+    },
+    {
+      "paths": [
+        "图片/04-图片预览.png"
+      ],
+      "sha256": "e1a3254e371830e063f42fe95943eca03e60eee9cc6fe938e782530571fb993e",
+      "bytes": 124680
+    },
+    {
+      "paths": [
+        "图片/05-访问口令.png"
+      ],
+      "sha256": "0b7bbe798491130af74e47191b8bf613a6143f5f4a38389c58d2db9586b90832",
+      "bytes": 57946
+    },
+    {
+      "paths": [
+        "图片/06-允许回传.png"
+      ],
+      "sha256": "3b1d11930d26fab210f84f9cc612a22b870ca864694d09669c2af0badba7335a",
+      "bytes": 86904
+    },
+    {
+      "paths": [
+        "图片/07-上传面板.png"
+      ],
+      "sha256": "7340191194006f6862698fa319eb5c3664cfe8176b4e32da4f8cbc227db26a9b",
+      "bytes": 82718
+    },
+    {
+      "paths": [
+        "图片/08-上传成功.png"
+      ],
+      "sha256": "4dcb1242c38914016e1d93344f864038312f00c562bee2443828996890ba7a71",
+      "bytes": 88768
+    },
+    {
+      "paths": [
+        "图片/09-收到反馈.png"
+      ],
+      "sha256": "5837ea01df2cff343de18da4b36e21f5d9599ae7224545bb1d82e1b60322f8c0",
+      "bytes": 90407
+    },
+    {
+      "paths": [
+        "图片/10-同名冲突.png"
+      ],
+      "sha256": "f7a03b15c52765baa49a3ef9429b109d34fd25868213d2f2126cf9d7ab674cc4",
+      "bytes": 91003
+    },
+    {
+      "paths": [
+        "图片/11-反馈内容.png"
+      ],
+      "sha256": "236722663d503fc997f0672a075b654e2bcf8a4d2f700599aa84e666562560bb",
+      "bytes": 59326
+    },
+    {
+      "paths": [
+        "图片/12-补充文件.png"
+      ],
+      "sha256": "e1535f08358e097a9759ea87191dbf3a61ccaa1e42b6ab7a88a3ee289ac46984",
+      "bytes": 85478
+    },
+    {
+      "paths": [
+        "图片/13-补充说明.png"
+      ],
+      "sha256": "1b2621941584b68694b8197bbaed76d44d8ced9e742d38d7fae8540cf7975853",
+      "bytes": 70062
+    },
+    {
+      "paths": [
+        "录屏/01-浏览搜索和预览.mp4"
+      ],
+      "sha256": "7ff08470866b4aa59a81ec780aae90c991120369e4677be8316e3e995b0f3f60",
+      "bytes": 350944
+    },
+    {
+      "paths": [
+        "录屏/02-原链接补充文件.mp4"
+      ],
+      "sha256": "2122c61c3dbcfc7761a10394b442984da82db435e249a88ace7b48781846c36f",
+      "bytes": 205296
+    },
+    {
+      "paths": [
+        "录屏/03-口令回传和同名冲突.mp4"
+      ],
+      "sha256": "3832031ec936f43ee0368fa2a5b716f5db0059104b3a7645d730543ed8ec1fb7",
+      "bytes": 270413
+    },
+    {
+      "paths": [
+        "图片/14-目录.png"
+      ],
+      "sha256": "96e10433d4b425f7f77853e1a4ac7ab6f9ecedcf09821bd9ec988529d34ee340",
+      "bytes": 80721
+    },
+    {
+      "paths": [
+        "图片/15-图片.png"
+      ],
+      "sha256": "5671f51bdb9d83970e6bacdd1f0f83a447871877c86032c6c66263af591a62ad",
+      "bytes": 80476
+    },
+    {
+      "paths": [
+        "图片/16-文档.png"
+      ],
+      "sha256": "b315e4818f2515cc39ce5a40481f23fb9bc9ab4143185dea7780dc1807460b39",
+      "bytes": 65440
+    },
+    {
+      "paths": [
+        "图片/17-代码.png"
+      ],
+      "sha256": "63165c45062ddb9913b68cff6db9802716f9b6add77d85010c7ff857a8f82c61",
+      "bytes": 56399
+    },
+    {
+      "paths": [
+        "图片/18-搜索.png"
+      ],
+      "sha256": "7a55576bb8254a6262b13df18edcb1474b934d5457298fe026ffd725b68b53bd",
+      "bytes": 71316
+    },
+    {
+      "paths": [
+        "图片/19-PDF.png"
+      ],
+      "sha256": "c587d42cf29ff9c0c5ab3a096c18fe274c7f32c00e69bf53e62404ca854daea3",
+      "bytes": 108365
+    },
+    {
+      "paths": [
+        "图片/20-刷新前.png"
+      ],
+      "sha256": "fe4833ea428b883a24e892199a4cb694f31c8dc00f4113403917848ddf036dd1",
+      "bytes": 80801
+    },
+    {
+      "paths": [
+        "图片/21-刷新后.png"
+      ],
+      "sha256": "9c64312610027f55b9ce7210c1557dd49bf461670c056429e31520842c788bba",
+      "bytes": 84153
+    },
+    {
+      "paths": [
+        "图片/22-整包下载.png"
+      ],
+      "sha256": "31ad23eccfe17f1d452829d60380ccd0c57ce74ba7694c71058e8fe87449a18c",
+      "bytes": 84256
+    },
+    {
+      "paths": [
+        "图片/23-允许回传.png"
+      ],
+      "sha256": "ba15c2e8f8762e38b9bbbdbe905963de12547febe7c74fc12a8f70f493192d9e",
+      "bytes": 87441
+    },
+    {
+      "paths": [
+        "图片/24-上传面板.png"
+      ],
+      "sha256": "85bccad8b4409a1f82b07d2010c077bd8e4cb5877115b9e6bb21b4dec20c36fd",
+      "bytes": 85106
+    },
+    {
+      "paths": [
+        "图片/25-拖放.png"
+      ],
+      "sha256": "82b175d68a1ba027efafa5c1b265281d18b2321047757eb77bfd89693f495e0e",
+      "bytes": 85951
+    },
+    {
+      "paths": [
+        "图片/26-回传成功.png"
+      ],
+      "sha256": "28b2aa5d6a7d65ee07da546e7e8c78e62aeb2adc3c82e9f66026abefbc51fc0e",
+      "bytes": 91765
+    },
+    {
+      "paths": [
+        "图片/27-目录更新.png"
+      ],
+      "sha256": "6cbfc3800840c3cc0eddb6c9920fdd3ad592093c38a20c7b022affca9c121efc",
+      "bytes": 90831
+    },
+    {
+      "paths": [
+        "图片/28-窄屏.png"
+      ],
+      "sha256": "1a8a516204c64efb7ae6f3d9c995cb391a2950de9cc161c67d1efd331c0aa249",
+      "bytes": 142647
+    },
+    {
+      "paths": [
+        "录屏/04-浏览搜索下载与刷新.mp4"
+      ],
+      "sha256": "79b06cecbea08d82e0432786c23d27c60ee5d08f013c5f759b551366c19ab49e",
+      "bytes": 678768
+    },
+    {
+      "paths": [
+        "录屏/05-反向上传.mp4"
+      ],
+      "sha256": "ba508f01620849f53dc0a25dda777742b78da5e3edb86058e6f749ac218ef223",
+      "bytes": 261239
+    },
+    {
+      "paths": [
+        "镜头/search.png"
+      ],
+      "sha256": "1328945762b84b1970d40e254313833d97815e25b299c36b36aa189ac8e306a0",
+      "bytes": 585248
+    },
+    {
+      "paths": [
+        "镜头/upload.png"
+      ],
+      "sha256": "d7670b43c3eeb36f98ebeee6b4ca7ad941e5bd2ffe95252fba036eb46fc05e53",
+      "bytes": 532102
+    },
+    {
+      "paths": [
+        "图片/29-封面-Flash-Share.jpg"
+      ],
+      "sha256": "6565b7a462f71ce2538bdf1847b8ccf3b3e58316c371ca37668ccf3604c4e518",
+      "bytes": 362209
+    },
+    {
+      "paths": [
+        "图片/30-封面-Flash-Share-抖音竖版.jpg"
+      ],
+      "sha256": "3c38fa2c3888a651d47ddfd4d17395a8bfbb1f03718c0f72ef9dfc72d3f6a0d6",
+      "bytes": 355561
+    }
+  ]
+}
