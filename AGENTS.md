@@ -15,6 +15,7 @@
 | 做一个视频工作流 | 【01】做一个视频工作流、视频工作流迭代第 1 期、视频工作流第一期、01-intro | 项目 | 视频工作流迭代 | projects/video-workflow/01-intro | B 站已存草稿，抖音已在 Chrome 暂存，均未投稿 |
 | 人声克隆更好了 | 【02】人声克隆更好了、视频工作流又改了哪些地方？、【02】视频工作流又改了哪些地方？、视频工作流迭代第 2 期、视频工作流第二期、02-narration | 项目 | 视频工作流迭代 | projects/video-workflow/02-narration | V1 已审片通过，素材已打包 |
 | 一个随时启动的文件分享工具 | Flash Share、flash-share、文件分享 | 项目 | - | projects/flash-share | 局域网启动已精简，32 镜初剪 V3 待审片 |
+| 一个随时启动的内网穿透工具 | Flash Nexus、flash-nexus、本地服务预览 | 项目 | - | projects/flash-nexus | V1 与横竖封面已确认，素材已打包 |
 <!-- projects:end -->
 
 ## 全局创作偏好

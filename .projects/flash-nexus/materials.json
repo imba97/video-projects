@@ -1,0 +1,60 @@
+{
+  "assets": [
+    {
+      "paths": [
+        "图片/01-封面-Flash-Nexus.jpg"
+      ],
+      "sha256": "65bf40bd45288159048c46a24d2a605d9da5f99baf166141488f080e9f2d79df",
+      "bytes": 750444
+    },
+    {
+      "paths": [
+        "图片/02-封面-Flash-Nexus-抖音竖版.jpg"
+      ],
+      "sha256": "6fd3df4a2f791f3f109bca18eccc35d5701a4d565d2a1e6728122e1bdeb8267e",
+      "bytes": 667135
+    },
+    {
+      "paths": [
+        "图片/今晚吃什么/chosen.png"
+      ],
+      "sha256": "583aea0c40f1e0a83d0090fd1d880feef07589892bccb6b2cd2541ab16eb7768",
+      "bytes": 163724
+    },
+    {
+      "paths": [
+        "图片/今晚吃什么/dumplings.png"
+      ],
+      "sha256": "5ec1e0d7f39b2d441b8582bc6953c6fd93309256d32940afc2f4162c62e0cf0f",
+      "bytes": 239838
+    },
+    {
+      "paths": [
+        "图片/今晚吃什么/fixed.png"
+      ],
+      "sha256": "35ff0587549037a89bbd8d468b0ed9d6bbdcd9fb3d0f52853259ad50443019d5",
+      "bytes": 164618
+    },
+    {
+      "paths": [
+        "图片/今晚吃什么/narrow.png"
+      ],
+      "sha256": "f96fbc0158abad8ac321d8789690338022e5455fa1216b16ddf6b67fc920b68d",
+      "bytes": 178917
+    },
+    {
+      "paths": [
+        "图片/今晚吃什么/smallDumplings.png"
+      ],
+      "sha256": "aa6f6d28d115bcf161c0158a89c77baae58dd2f534352aeeacae0fc3c1e9c91d",
+      "bytes": 176238
+    },
+    {
+      "paths": [
+        "图片/今晚吃什么/wide.png"
+      ],
+      "sha256": "6a68832d05dc8f88403b9c9659f86bebaa7be9f8357677bfa5b52a2503dfdf52",
+      "bytes": 241990
+    }
+  ]
+}
